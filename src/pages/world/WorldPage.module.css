@@ -1,6 +1,200 @@
+/* The page takes exactly what the nav leaves of the viewport, whatever the nav's height. */
+:global(#root):has(.page) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
 .page {
-  min-height: calc(100vh - 61px);
-  padding: var(--space-6);
-  background: var(--navy-night);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-5) var(--space-4) var(--space-3);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #1b2c4c, var(--navy-night) 60%, #0e182c);
   color: var(--night-text);
+}
+
+.frame {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+/* The largest box of the map's shape that fits the frame; sizes inside it are in cqw so everything scales together. */
+.map {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--aspect));
+  aspect-ratio: var(--aspect);
+  container-type: inline-size;
+}
+
+.geography {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(#000 88%, transparent);
+}
+
+.geography path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.geography .land {
+  fill: #2b3f63;
+  stroke: #4a6391;
+  stroke-width: 0.75;
+}
+
+.borders {
+  stroke: #1d2d4b;
+  stroke-width: 0.75;
+}
+
+.graticule {
+  stroke: rgb(174 182 198 / 0.07);
+}
+
+.city {
+  --glow: 216 184 92;
+  --core: #fff3cf;
+  position: absolute;
+  width: 1.6cqw;
+  height: 1.6cqw;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.night {
+  --glow: 236 118 76;
+  --core: #ffd2b0;
+}
+
+.city:focus-visible {
+  outline-color: var(--gold);
+}
+
+.light {
+  position: absolute;
+  inset: calc(50% - 3.5cqw);
+  pointer-events: none;
+  transition:
+    transform 2s ease-out,
+    opacity 2s ease-out;
+}
+
+.light::after {
+  content: '';
+  position: absolute;
+  inset: 45%;
+  border-radius: 50%;
+  background: var(--core);
+  box-shadow: 0 0 0.5cqw rgb(var(--glow));
+}
+
+.halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--glow) / 0.85),
+    rgb(var(--glow) / 0.38) 25%,
+    rgb(var(--glow) / 0.12) 58%,
+    transparent
+  );
+  animation: pulse 5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(0.84);
+    opacity: 0.7;
+  }
+}
+
+.label {
+  position: absolute;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: rgb(14 24 44 / 0.9);
+  color: var(--night-text);
+  font: 600 var(--text-sm) / 1.6 var(--font-body);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.top,
+.bottom {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.top {
+  bottom: calc(100% + 0.3cqw);
+}
+
+.bottom {
+  top: calc(100% + 0.3cqw);
+}
+
+.left,
+.right {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.left {
+  right: calc(100% + 0.4cqw);
+}
+
+.right {
+  left: calc(100% + 0.4cqw);
+}
+
+.mine .label,
+.selected .label,
+.city:hover .label,
+.city:focus-visible .label {
+  opacity: 1;
+}
+
+.mine {
+  z-index: 1;
+  box-shadow: 0 0 0 2px var(--night-text);
+}
+
+.mine .label {
+  border: 1px solid var(--gold);
+}
+
+.yours {
+  color: var(--gold);
+}
+
+.selected,
+.city:hover {
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light {
+    transition: none;
+  }
+
+  .halo {
+    animation: none;
+  }
 }

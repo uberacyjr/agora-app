@@ -1,15 +1,22 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Ticker } from '../../touches/Ticker'
+import { DEMO } from '../../world/demo'
 import { useWorld } from '../../world/store'
 import { CityPanel } from './CityPanel'
 import { LiveCounter } from './LiveCounter'
 import { BORDERS_PATH, CITY_POSITIONS, GRATICULE_PATH, LABEL_SIDES, LAND_PATH, MAP_HEIGHT, MAP_TOP, MAP_WIDTH, isNight, light } from './map'
 import styles from './WorldPage.module.css'
 
+const showMine = (el: HTMLElement | null) => el?.scrollIntoView({ inline: 'center', block: 'nearest' })
+
 export function WorldPage() {
   const cities = useWorld((s) => s.cities)
   const myCityId = useWorld((s) => s.me?.cityId)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const clock = useWorld((s) => s.clock)
+  // Real time, not the store clock, which falls behind while the tab is in the background;
+  // but the demo always shows the same hour.
+  const now = DEMO ? clock : undefined
   const selected = cities.find((c) => c.id === selectedId)
 
   useEffect(() => {
@@ -39,18 +46,20 @@ export function WorldPage() {
           </svg>
           {cities.map((city, i) => {
             const { left, top } = CITY_POSITIONS.get(city.id)!
-            const night = isNight(city.timezone)
+            const night = isNight(city.timezone, now)
             const { scale, opacity } = light(city.count, night)
             const isMine = city.id === myCityId
             return (
               <button
                 key={city.id}
+                // On phones the map is wider than the screen: start with my city in view.
+                ref={isMine ? showMine : undefined}
                 type="button"
                 className={[styles.city, night && styles.night, isMine && styles.mine, city.id === selectedId && styles.selected]
                   .filter(Boolean)
                   .join(' ')}
                 style={{ left: `${left}%`, top: `${top}%` }}
-                aria-label={`${city.name}, ${city.country}${isMine ? ', your city' : ''}`}
+                aria-label={`${city.name}${isMine ? ' · Your city' : ''}, ${city.country}`}
                 data-city-ui
                 onFocus={() => setSelectedId(city.id)}
                 onClick={() => setSelectedId(city.id)}
@@ -71,6 +80,7 @@ export function WorldPage() {
       {selected && (
         <CityPanel
           city={selected}
+          now={now}
           isMine={selected.id === myCityId}
           side={CITY_POSITIONS.get(selected.id)!.left > 50 ? 'left' : 'right'}
           onClose={() => setSelectedId(null)}

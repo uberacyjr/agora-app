@@ -7,12 +7,14 @@ import { localTime } from './map'
 
 interface CityPanelProps {
   city: City
+  /** Defaults to the real time. */
+  now?: number
   isMine: boolean
   side: 'left' | 'right'
   onClose: () => void
 }
 
-export function CityPanel({ city, isMine, side, onClose }: CityPanelProps) {
+export function CityPanel({ city, now, isMine, side, onClose }: CityPanelProps) {
   const allPeople = useWorld((s) => s.people)
   const people = allPeople.filter((p) => p.cityId === city.id && p.zone !== 'away')
   return (
@@ -28,14 +30,14 @@ export function CityPanel({ city, isMine, side, onClose }: CityPanelProps) {
       <dl className={styles.facts}>
         <div>
           <dt>Local time</dt>
-          {/* Real time, not the store clock, which falls behind while the tab is in the background. */}
-          <dd>{localTime(city.timezone)}</dd>
+          <dd>{localTime(city.timezone, now)}</dd>
         </div>
         <div>
           <dt>Working now</dt>
           <dd className={styles.count}>{city.count.toLocaleString('en')}</dd>
         </div>
       </dl>
+      {people.length === 0 && <p className={styles.nobody}>No familiar faces online here right now.</p>}
       {people.length > 0 && (
         <ul className={styles.people}>
           {people.map((p) => {

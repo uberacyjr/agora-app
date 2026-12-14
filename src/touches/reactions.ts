@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { toast } from '../ui/toast'
+import { DEMO } from '../world/demo'
 import { useWorld } from '../world/store'
 import type { Person, ReactionId } from '../world/types'
 import { eventSentence, firstName, REACTIONS } from './sentences'
@@ -8,7 +9,9 @@ const MINUTE = 60_000
 /** Simulation time between two reactions from coworkers. */
 const INCOMING_EVERY = [2 * MINUTE, 5 * MINUTE]
 
-const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
+/** Not random in demo mode, so a coffee invite always gets the same answer. */
+const random = DEMO ? () => 0 : Math.random
+const pick = <T,>(items: T[]) => items[Math.floor(random() * items.length)]
 
 /** The reaction now playing on someone's avatar (see ReactionBurst). */
 export const useBurst = create<{ burst: { id: number; personId: string; emoji: string } | null }>(() => ({ burst: null }))
@@ -45,12 +48,20 @@ export function sendReaction(person: Person, reaction: ReactionId) {
       const { me, people, addEvent } = useWorld.getState()
       if (!me) return
       const online = people.find((p) => p.id === person.id)!.zone !== 'away'
-      const accepted = online && Math.random() < 0.7
+      const accepted = online && random() < 0.7
       addEvent({ type: 'reply', personId: person.id, accepted })
       toast(pick(accepted ? ACCEPTED : MAYBE_LATER)(name), accepted ? '☕' : '💛')
     },
-    3000 + Math.random() * 4000,
+    3000 + random() * 4000,
   )
+}
+
+/** A coworker's reaction to me arrives. */
+export function receiveReaction(person: Person, reaction: ReactionId) {
+  const { cities, addEvent } = useWorld.getState()
+  const event = { type: 'reaction', personId: person.id, reaction, toMe: true } as const
+  addEvent(event)
+  toast(eventSentence(event, person, cities.find((c) => c.id === person.cityId)!), REACTIONS[reaction].emoji)
 }
 
 /** Lets people in my square react to me now and then; call once at app start. */
@@ -65,9 +76,6 @@ export function startIncomingReactions() {
     nextAt = next(s.clock)
     const person = pick(s.people.filter((p) => p.inMySquare && p.zone !== 'away'))
     if (!person) return
-    const reaction = pick(Object.keys(REACTIONS) as ReactionId[])
-    const event = { type: 'reaction', personId: person.id, reaction, toMe: true } as const
-    s.addEvent(event)
-    toast(eventSentence(event, person, s.cities.find((c) => c.id === person.cityId)!), REACTIONS[reaction].emoji)
+    receiveReaction(person, pick(Object.keys(REACTIONS) as ReactionId[]))
   })
 }

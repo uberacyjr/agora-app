@@ -6,11 +6,16 @@
 
 /* Opening screen */
 .intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   max-width: 760px;
   text-align: center;
 }
 
 .arcade {
+  align-self: stretch;
   display: flex;
   justify-content: center;
   gap: var(--space-3);
@@ -116,7 +121,7 @@
 .input {
   width: 100%;
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--stone);
+  border: 1px solid var(--ink-muted);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--navy);

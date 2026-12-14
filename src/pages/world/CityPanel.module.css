@@ -90,6 +90,11 @@
   list-style: none;
 }
 
+.nobody {
+  margin: var(--space-4) 0 0;
+  color: var(--night-muted);
+}
+
 .person {
   display: flex;
   gap: var(--space-3);
@@ -103,4 +108,17 @@
 
 .task {
   color: var(--night-muted);
+}
+
+/* Phones: along the bottom, so part of the map stays in view. */
+@media (max-width: 720px) {
+  .panel {
+    top: auto;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    left: var(--space-4);
+    width: auto;
+    max-height: 50%;
+    transform: none;
+  }
 }

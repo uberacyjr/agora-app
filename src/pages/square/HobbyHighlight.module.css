@@ -17,7 +17,7 @@
 
 .select {
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--stone);
+  border: 1px solid var(--ink-muted);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--navy);

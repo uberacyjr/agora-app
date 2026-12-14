@@ -70,7 +70,8 @@ export const SquareAvatar = memo(function SquareAvatar({
         onClick={() => onOpen(person.id)}
         onPointerEnter={() => setBubble(true)}
         onPointerLeave={() => setBubble(false)}
-        onFocus={() => setBubble(true)}
+        // Keyboard focus only: closing the card returns the focus here after a click too.
+        onFocus={(e) => setBubble(e.currentTarget.matches(':focus-visible'))}
         onBlur={() => setBubble(false)}
       >
         <Avatar avatar={person.avatar} name={person.name} />

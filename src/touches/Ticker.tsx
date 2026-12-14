@@ -30,6 +30,7 @@ export function Ticker() {
   return (
     <section className={styles.ticker} aria-label="Happening now">
       <ul ref={listRef} className={styles.list}>
+        {events.length === 0 && <li>The square is waking up. News from your coworkers will pass by here.</li>}
         {events.slice(0, SHOWN).map((event) => {
           const person = people.find((p) => p.id === event.personId)!
           return <li key={event.id}>{eventSentence(event, person, cities.find((c) => c.id === person.cityId)!)}</li>

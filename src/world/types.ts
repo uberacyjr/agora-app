@@ -57,7 +57,8 @@ export interface Person {
   zone: ZoneId
   /** Simulation time (ms epoch, see WorldState.clock) when the person entered `zone`. */
   zoneSince: number
-  mood: MoodId
+  /** Missing for me: the profile doesn't ask for it. */
+  mood?: MoodId
   task: string
   hobbies: HobbyId[]
   joined: JoinDate

@@ -11,5 +11,5 @@ useWorld.subscribe((s, prev) => {
   if (s.me?.zone !== prev.me?.zone || s.clock < prev.clock) zoneSince = s.clock
 })
 
-/** My profile as someone in the square. The profile has no mood yet, so I am always calm. */
-export const meAsPerson = (me: MyProfile): Person => ({ ...me, id: ME, inMySquare: true, zoneSince, mood: 'calm' })
+/** My profile as someone in the square. It has no mood, because the profile has none. */
+export const meAsPerson = (me: MyProfile): Person => ({ ...me, id: ME, inMySquare: true, zoneSince })

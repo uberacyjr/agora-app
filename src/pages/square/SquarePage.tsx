@@ -38,7 +38,9 @@ export function SquarePage() {
           onChoose={setHobby}
         />
       </header>
-      <Ticker />
+      <div className={styles.ticker}>
+        <Ticker />
+      </div>
 
       <div className={styles.scroller}>
         <div className={styles.scene}>

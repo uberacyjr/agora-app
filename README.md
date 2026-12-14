@@ -18,16 +18,35 @@ npm test           # unit tests (tenure rule, mock data, simulation)
 
 `/styleguide` shows the palette, type, primitives, hobbies, tenure badges and a debug panel for the simulation (pause, 1x/10x, seed, reset profile).
 
-### GitHub Pages
+### Demo mode
 
-The app is served as the project site under `/agora-app/` (`base` in `vite.config.ts`, router `basename` from `import.meta.env.BASE_URL`). Pages has no SPA fallback, so the build copies `index.html` to `404.html`: opening or reloading `/agora-app/square` gets the app from `404.html` and the router takes over. `.github/workflows/deploy.yml` builds and deploys on every push to `main`; in the repository settings, Pages → Source must be "GitHub Actions".
+Add `?demo` to any address to record a video where every take is the same: https://uberacyjr.github.io/agora-app/?demo (or http://localhost:5173/agora-app/?demo). It uses a fixed seed and hour, runs at 5x, and plays this script from the moment you are in the square:
+
+| Second | |
+| --- | --- |
+| 4 | Sofía walks into the Café |
+| 9 | Sofía waves at you |
+| 20–35 | The World Map's counter climbs by about 700 people (open the map before this) |
+| 38 | A wellbeing nudge appears |
+
+Without a profile you go through onboarding first and the script starts when you enter the square. To record another take, reload the page; to include onboarding again, press "Start over". Demo mode stays on while `?demo` is in the address, also between the Square and the World Map. Keep the tab in front: browsers slow down the timers of hidden tabs. The script is in `src/touches/demo.ts`.
+
+### Deploy to GitHub Pages
+
+1. Once, in the repository on GitHub: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+2. Push or merge to `main`. `.github/workflows/deploy.yml` builds and deploys; follow it in the Actions tab (it can also be started there by hand with "Run workflow").
+3. Open https://uberacyjr.github.io/agora-app/.
+
+The app is served as the project site under `/agora-app/` (`base` in `vite.config.ts`, router `basename` from `import.meta.env.BASE_URL`). Pages has no SPA fallback, so the build copies `index.html` to `welcome.html`, `square.html` and `world.html`, which Pages serves at `/agora-app/square` and so on, and to `404.html` for any other address. A new route needs its copy too (`build` in `package.json`), or it opens with a 404 status.
+
+The link preview shown by chat apps is in `index.html`, with absolute addresses; its image is `public/preview.jpg` (1200×630).
 
 ## Layout
 
 - `src/theme/tokens.css`: design tokens (palette, fonts, type scale, spacing, radii, shadows). Use the CSS variables, not raw hex.
-- `src/ui/`: shared primitives: `Button`, `Card`, `Chip`, `Avatar`, `StatusBubble`, `Drawer`, `ToastContainer` + `toast()`, `TenureBadge`, `TopNav`.
+- `src/ui/`: shared primitives: `Button`, `Card`, `Chip`, `Avatar`, `StatusBubble`, `Drawer`, `ToastContainer` + `toast()`, `TenureBadge`, `TopNav`, `Footer`.
 - `src/pages/<route>/`: one folder per route (`welcome`, `square`, `world`, `styleguide`). Each screen's work stays in its own folder.
-- `src/touches/`: reactions, wellbeing nudges and the activity ticker, shared by the Square and the World Map.
+- `src/touches/`: reactions, wellbeing nudges, the activity ticker and the demo script, shared by the Square and the World Map.
 - `src/world/`: the shared world, below.
 
 Routes: `/welcome`, `/square`, `/world` (and `/styleguide`). Without a stored profile, every route except `/styleguide` redirects to `/welcome`; with one, `/` and `/welcome` go to `/square`.
@@ -54,7 +73,14 @@ Every screen reads the same simulated world, so the Square, the Map and the tick
 
 ### Store: `useWorld` (`src/world/store.ts`)
 
-A zustand store. Read with a selector, e.g. `useWorld((s) => s.people.filter((p) => p.inMySquare))`.
+A zustand store. Read with a selector that returns a value as it is in the store, and derive from it in the component:
+
+```ts
+const people = useWorld((s) => s.people)
+const square = people.filter((p) => p.inMySquare)
+```
+
+Don't filter or map inside the selector: it would return a new array every time, and zustand v5 then re-renders in a loop.
 
 | Field | |
 | --- | --- |
@@ -63,7 +89,7 @@ A zustand store. Read with a selector, e.g. `useWorld((s) => s.people.filter((p)
 | `globalCount` | sum of the city counts, in the thousands |
 | `events: ActivityEvent[]` | newest first, capped at 50; `id` increases, so "new since" checks can compare ids |
 | `clock` | simulation time (ms epoch); runs `speed` times faster than real time |
-| `paused`, `speed`, `seed` | `setPaused(b)`, `setSpeed(n)`, `reseed(n)` (restarts the world; the same seed replays the same changes) |
+| `paused`, `speed`, `seed` | `setPaused(b)`, `setSpeed(n)`, `reseed(n, now?)` (restarts the world; the same seed replays the same changes) |
 | `me: MyProfile \| null` | `setProfile`, `updateProfile(partial)`, `resetProfile()`; persisted in localStorage (`agora-profile`) |
 
 Activity events (`type`): `joined` (came online from `away`), `moved` (`from` → `zone`), `break` (moved to café or garden), `mood` (new `mood`), `reaction` (wave, coffee or cheer between `personId` and me; `toMe` tells the direction), `reply` (`accepted` or not, to my coffee invite). The last two are added with `addEvent(details)`. Each has `id`, `at` and `personId`.

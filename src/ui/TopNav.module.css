@@ -43,3 +43,51 @@
   gap: var(--space-2);
   margin-left: auto;
 }
+
+.name {
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Phones: icons only; the words stay for screen readers. */
+@media (max-width: 720px) {
+  .nav {
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .links,
+  .me {
+    gap: 0;
+  }
+
+  .link {
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .name {
+    display: none;
+  }
+
+  .action {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 359px) {
+  .nav {
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+
+  .link {
+    padding-inline: var(--space-2);
+  }
+}

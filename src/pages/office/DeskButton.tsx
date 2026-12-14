@@ -19,6 +19,7 @@ interface DeskButtonProps {
 export function DeskButton({ person, x, y, side, mine, onClick }: DeskButtonProps) {
   const [hovered, setHovered] = useState(false)
   const away = person.status === 'away'
+  // Needs an id of its own: on their way out, their avatar's bubble can be open too.
   const bubble = away && hovered
 
   return (
@@ -27,7 +28,7 @@ export function DeskButton({ person, x, y, side, mine, onClick }: DeskButtonProp
         type="button"
         className={`${styles.desk} ${styles[side]}`}
         aria-label={mine ? 'Your desk' : `${person.name}’s desk, away`}
-        aria-describedby={bubble ? `status-${person.id}` : undefined}
+        aria-describedby={bubble ? `desk-status-${person.id}` : undefined}
         onClick={onClick}
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}
@@ -38,7 +39,7 @@ export function DeskButton({ person, x, y, side, mine, onClick }: DeskButtonProp
       {away && <span className={styles.moon}>🌙</span>}
       {mine && person.zone !== 'focus-hall' && <span className={styles.yours}>Your desk</span>}
       {bubble && (
-        <div className={styles.bubble} id={`status-${person.id}`}>
+        <div className={styles.bubble} id={`desk-status-${person.id}`}>
           <StatusBubble>
             <strong>{person.name}</strong>
             <ZoneStatus person={person} showTime={false} />

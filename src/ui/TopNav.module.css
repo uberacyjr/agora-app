@@ -104,6 +104,7 @@
   }
 
   .me > button {
+    min-width: 24px;
     padding-inline: var(--space-1);
   }
 }

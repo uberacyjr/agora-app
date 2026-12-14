@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { OfficePage } from './pages/office/OfficePage'
 import { SquarePage } from './pages/square/SquarePage'
 import { StyleguidePage } from './pages/styleguide/StyleguidePage'
 import { WelcomePage } from './pages/welcome/WelcomePage'
@@ -29,7 +30,7 @@ function Redirect({ to }: { to: string }) {
   return <Navigate to={{ pathname: to, search }} replace />
 }
 
-/** Square and World need a profile; without one every route lands on /welcome. */
+/** Square, Office and World need a profile; without one every route lands on /welcome. */
 function ProfileLayout() {
   const me = useWorld((s) => s.me)
   if (!me) return <Redirect to="/welcome" />
@@ -50,6 +51,7 @@ export function App() {
         <Route path="/welcome" element={hasProfile ? <Redirect to="/square" /> : <WelcomePage />} />
         <Route element={<ProfileLayout />}>
           <Route path="/square" element={<SquarePage />} />
+          <Route path="/office" element={<OfficePage />} />
           <Route
             path="/world"
             element={

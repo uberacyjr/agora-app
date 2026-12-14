@@ -3,6 +3,8 @@
   top: 0;
   left: 0;
   z-index: 1;
+  /* Only the round button takes clicks; the corners around it belong to the floor. */
+  pointer-events: none;
   transition: transform 2.4s ease-in-out;
 }
 
@@ -34,6 +36,7 @@
   background: none;
   font: inherit;
   cursor: pointer;
+  pointer-events: auto;
   transition: opacity 0.3s;
 }
 

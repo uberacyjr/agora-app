@@ -82,7 +82,7 @@
   }
 }
 
-@media (max-width: 359px) {
+@media (max-width: 430px) {
   .nav {
     gap: var(--space-1);
     padding-inline: var(--space-2);
@@ -90,5 +90,20 @@
 
   .link {
     padding-inline: var(--space-2);
+  }
+}
+
+@media (max-width: 399px) {
+  .brand {
+    font-size: var(--text-lg);
+  }
+
+  .link {
+    padding-inline: var(--space-1);
+    font-size: var(--text-sm);
+  }
+
+  .me > button {
+    padding-inline: var(--space-1);
   }
 }

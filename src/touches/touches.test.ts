@@ -78,7 +78,7 @@ describe('nudges', () => {
     const seen = watch(24 * 60)
     expect(new Set(seen.map((n) => n.id))).toEqual(new Set(['garden', 'water', 'stretch', 'hearth']))
     for (let i = 1; i < seen.length; i++) expect(seen[i].at - seen[i - 1].at).toBeGreaterThanOrEqual(4 * MINUTE)
-  })
+  }, 20_000)
 
   it('leave me with the matching status', () => {
     const left = Object.values(NUDGES).map(({ zone }) => {

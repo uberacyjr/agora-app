@@ -6,10 +6,12 @@ import type { HobbyId, Person } from '../../world/types'
 import { HobbyHighlight } from './HobbyHighlight'
 import { meAsPerson } from './me'
 import { PersonCard } from './PersonCard'
-import { sharedHobbies, SQUARE_ZONES } from './square'
+import { placeOf, SCENE, sharedHobbies, SQUARE_ZONES } from './square'
 import { SquareAvatar } from './SquareAvatar'
 import { Fountain, SquareIllustration } from './SquareIllustration'
 import styles from './SquarePage.module.css'
+
+const UNIT = 100 / SCENE.width
 
 export function SquarePage() {
   const people = useWorld((s) => s.people)
@@ -67,16 +69,20 @@ export function SquarePage() {
             )
           })}
           <Fountain />
-          {everyone.map((person, i) => (
-            <SquareAvatar
-              key={person.id}
-              person={person}
-              index={i}
-              affinity={sharedWithMe(person).length > 0}
-              highlighted={hobby ? person.hobbies.includes(hobby) : undefined}
-              onOpen={setOpenId}
-            />
-          ))}
+          {everyone.map((person, i) => {
+            const { x, y } = placeOf(i, person.zone)
+            return (
+              <SquareAvatar
+                key={person.id}
+                person={person}
+                x={x * UNIT}
+                y={y * UNIT}
+                affinity={sharedWithMe(person).length > 0}
+                highlighted={hobby ? person.hobbies.includes(hobby) : undefined}
+                onOpen={setOpenId}
+              />
+            )
+          })}
         </div>
       </div>
 

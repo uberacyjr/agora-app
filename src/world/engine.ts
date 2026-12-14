@@ -27,7 +27,8 @@ const SECOND = 1000
 const MOVE_EVERY: [number, number] = [6 * SECOND, 18 * SECOND]
 const MOOD_EVERY: [number, number] = [15 * SECOND, 40 * SECOND]
 const DRIFT_EVERY = 3 * SECOND
-const ZONE_WEIGHTS: Record<ZoneId, number> = { desks: 45, meeting: 15, cafe: 10, garden: 10, away: 20 }
+const ZONE_WEIGHTS: Record<ZoneId, number> = { 'focus-hall': 40, cafe: 12, garden: 12, hearth: 16, away: 20 }
+const SQUARE_ZONES: ZoneId[] = ['focus-hall', 'cafe', 'garden', 'hearth']
 
 /** mulberry32, with its state kept in SimState so runs can be replayed. */
 function makeRng(state: number) {
@@ -101,6 +102,10 @@ export function createSim(seed: number, now: number): SimState {
     zone: rng.weighted(ZONE_WEIGHTS),
     zoneSince: now - Math.floor(rng.next() * 90 * 60 * SECOND),
   }))
+  // Each of the four zones starts with someone from my square in it.
+  const square = people.filter((p) => p.inMySquare)
+  const offset = Math.floor(rng.next() * square.length)
+  SQUARE_ZONES.forEach((zone, i) => (square[(offset + i) % square.length].zone = zone))
   const cities = CITIES.map((c) => ({
     ...c,
     count: Math.round(c.baseCount * activity(localHour(now, c.timezone)) * rng.between([0.9, 1.1])),

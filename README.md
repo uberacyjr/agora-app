@@ -1,6 +1,6 @@
 # agora-app
 
-Agora: a cozy virtual square for remote workers. Each coworker is an avatar with a live status. Front-end only: the people, cities and liveness are simulated.
+Agora: a cozy virtual square for one company's remote employees, who sign up themselves. Everyone in the square and on the map is a coworker, shown as an avatar with a live status. Front-end only: the people, cities and liveness are simulated.
 
 ## Run it
 
@@ -36,7 +36,18 @@ Routes: `/welcome`, `/square`, `/world` (and `/styleguide`). Without a stored pr
 Every screen reads the same simulated world, so the Square, the Map and the ticker always agree. Types are in `src/world/types.ts`.
 
 - **Company**: `COMPANY_NAME` in `src/world/company.ts`. Everyone in the data is a coworker at this one company.
-- **Catalogues** (`src/world/catalog.ts`): `HOBBIES` (24, each `{ id, label, emoji }`), `ZONES` (`desks`, `meeting`, `cafe`, `garden`, `away`; café and garden are breaks, away is offline), `MOODS`, and `AVATAR_FACES` / `AVATAR_COLORS` for building an `AvatarSpec`.
+- **Catalogues** (`src/world/catalog.ts`): `HOBBIES` (24, each `{ id, label, emoji }`), `ZONES` (each `{ id, label, description, emoji, isBreak }`), `MOODS`, and `AVATAR_FACES` / `AVATAR_COLORS` for building an `AvatarSpec`.
+- **Zones**: the square has four zones; `away` is the offline state and is never drawn as a zone.
+
+  | id | label | meaning | break |
+  | --- | --- | --- | --- |
+  | `focus-hall` | Focus Hall | Deep, quiet work | no |
+  | `cafe` | Café | Light chat and company | yes |
+  | `garden` | Garden | A break, a walk, fresh air | yes |
+  | `hearth` | Hearth | Winding down, support, end of day | no |
+  | `away` | Away | Offline | no |
+
+  At startup each of the four zones holds at least one person from my square. A new profile starts in the Café.
 - **Tenure** (`src/world/tenure.ts`): `tenure(joined)` returns `{ months, label, tier }`, e.g. `{ label: '3 years', tier: 'bronze' }`. Tiers: `new` (New to the company 🌱) under 6 months, `olive` 6 months to under 3 years, `bronze` 3 to under 6 years, `silver` 6 to under 10 years, `gold` 10 years or more. `TENURE_TIERS` holds the labels; `<TenureBadge joined={...} />` renders them.
 - **Mock data** (`src/world/data/`): 60 people and 41 cities on every continent. 24 people have `inMySquare: true`; each catalogue hobby is held by at least two of them, and the square has newcomers and a gold laurel. Join dates are stored as "months ago" so tiers hold whenever the demo runs.
 

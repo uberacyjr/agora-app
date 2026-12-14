@@ -15,12 +15,14 @@ export interface Hobby {
   emoji: string
 }
 
-/** Areas of the square. `away` means offline; `cafe` and `garden` are breaks. */
-export type ZoneId = 'desks' | 'meeting' | 'cafe' | 'garden' | 'away'
+/** The square's four zones, plus `away` (offline, never drawn in the square). `cafe` and `garden` are breaks. */
+export type ZoneId = 'focus-hall' | 'cafe' | 'garden' | 'hearth' | 'away'
 
 export interface Zone {
   id: ZoneId
   label: string
+  /** One-line meaning, shown with the zone's name. */
+  description: string
   emoji: string
   isBreak: boolean
 }

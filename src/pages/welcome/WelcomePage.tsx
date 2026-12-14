@@ -16,7 +16,7 @@ export function WelcomePage() {
       task: 'Getting to know the square',
       hobbies: ['coffee', 'hiking'],
       joined: monthsAgo(3),
-      zone: 'desks',
+      zone: 'cafe',
     })
   return (
     <main className={styles.page}>

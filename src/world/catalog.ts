@@ -28,11 +28,12 @@ export const HOBBIES: Hobby[] = [
 ]
 
 export const ZONES: Zone[] = [
-  { id: 'desks', label: 'Desks', emoji: '💻', isBreak: false },
-  { id: 'meeting', label: 'Meeting', emoji: '🗣️', isBreak: false },
-  { id: 'cafe', label: 'Café', emoji: '☕', isBreak: true },
-  { id: 'garden', label: 'Garden', emoji: '🌿', isBreak: true },
-  { id: 'away', label: 'Away', emoji: '🌙', isBreak: false },
+  { id: 'focus-hall', label: 'Focus Hall', description: 'Deep, quiet work', emoji: '🏛️', isBreak: false },
+  { id: 'cafe', label: 'Café', description: 'Light chat and company', emoji: '☕', isBreak: true },
+  { id: 'garden', label: 'Garden', description: 'A break, a walk, fresh air', emoji: '🌿', isBreak: true },
+  { id: 'hearth', label: 'Hearth', description: 'Winding down, support, end of day', emoji: '🔥', isBreak: false },
+  // Offline: never drawn as a zone in the square.
+  { id: 'away', label: 'Away', description: 'Offline', emoji: '🌙', isBreak: false },
 ]
 
 export const MOODS: Mood[] = [

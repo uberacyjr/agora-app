@@ -52,6 +52,13 @@ describe('mock world', () => {
 })
 
 describe('simulation', () => {
+  it('starts with people from my square in each of the four zones', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const zones = new Set(createSim(seed, NOW).people.filter((p) => p.inMySquare).map((p) => p.zone))
+      for (const zone of ['focus-hall', 'cafe', 'garden', 'hearth'] as const) expect(zones.has(zone), `seed ${seed}: ${zone}`).toBe(true)
+    }
+  })
+
   it('in 60 seconds moves someone, changes the global counter and records 3+ events', () => {
     const start = createSim(7, NOW)
     const end = run(start, 60)

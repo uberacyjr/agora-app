@@ -9,6 +9,10 @@ export const ME = 'me'
 let zoneSince = useWorld.getState().clock
 useWorld.subscribe((s, prev) => {
   if (s.me?.zone !== prev.me?.zone || s.clock < prev.clock) zoneSince = s.clock
+// survives visits to other pages and restarts whenever my zone changes.
+let zoneSince = useWorld.getState().clock
+useWorld.subscribe((s, prev) => {
+  if (s.me?.zone !== prev.me?.zone) zoneSince = s.clock
 })
 
 /** My profile as someone in the square. The profile has no mood yet, so I am always calm. */

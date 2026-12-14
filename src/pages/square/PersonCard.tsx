@@ -3,6 +3,7 @@ import { sendReaction } from '../../touches/reactions'
 import { REACTIONS } from '../../touches/sentences'
 import { Avatar } from '../../ui/Avatar'
 import { Button } from '../../ui/Button'
+import { Avatar } from '../../ui/Avatar'
 import { Chip } from '../../ui/Chip'
 import { Drawer } from '../../ui/Drawer'
 import { TenureBadge } from '../../ui/TenureBadge'
@@ -10,6 +11,7 @@ import { useWorld } from '../../world/store'
 import { tenure } from '../../world/tenure'
 import type { HobbyId, Person, ReactionId } from '../../world/types'
 import { ME } from './me'
+import type { HobbyId, Person } from '../../world/types'
 import styles from './PersonCard.module.css'
 import { hobbyList, hobbyOf } from './square'
 import { ZoneStatus } from './ZoneStatus'
@@ -39,6 +41,7 @@ export function PersonCard({ person, shared, onClose }: PersonCardProps) {
           <Avatar avatar={person.avatar} name={person.name} size="xl" />
           <ReactionBurst personId={person.id} />
         </span>
+        <Avatar avatar={person.avatar} name={person.name} size="xl" />
         <p>
           {city.name}, {city.country}
           <br />

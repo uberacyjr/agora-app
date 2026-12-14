@@ -1,0 +1,6 @@
+.page {
+  min-height: calc(100vh - 61px);
+  padding: var(--space-6);
+  background: var(--navy-night);
+  color: var(--night-text);
+}

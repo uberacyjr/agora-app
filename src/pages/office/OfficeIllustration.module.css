@@ -1,0 +1,153 @@
+/* Only what the Square's illustration doesn't have; tints are mixed from the palette tokens. */
+.floor {
+  fill: color-mix(in srgb, var(--gold-soft) 38%, var(--marble));
+}
+
+.wall {
+  fill: color-mix(in srgb, var(--terracotta-soft) 60%, var(--marble-white));
+}
+
+.sky {
+  fill: color-mix(in srgb, var(--navy) 16%, var(--marble-white));
+}
+
+.windowFrame {
+  fill: none;
+  stroke: var(--wood);
+  stroke-width: 3;
+}
+
+.rugOlive {
+  fill: color-mix(in srgb, var(--olive-soft) 80%, var(--olive));
+}
+
+.rugTerracotta {
+  fill: color-mix(in srgb, var(--terracotta-soft) 85%, var(--terracotta));
+}
+
+.rugGold {
+  fill: color-mix(in srgb, var(--gold-soft) 85%, var(--gold));
+}
+
+.rugNavy {
+  fill: color-mix(in srgb, var(--navy) 18%, var(--marble-white));
+}
+
+/* Coffee bar */
+.counter {
+  fill: color-mix(in srgb, var(--olive) 70%, var(--marble-white));
+}
+
+.machineInside {
+  fill: var(--navy);
+}
+
+.spout {
+  stroke: var(--stone);
+  stroke-width: 5;
+}
+
+.steam {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.5;
+  animation: steam 3s ease-in-out infinite alternate;
+}
+
+@keyframes steam {
+  to {
+    opacity: 0.15;
+    transform: translateY(-4px);
+  }
+}
+
+/* Sofas */
+.loungeFloor {
+  fill: color-mix(in srgb, var(--terracotta) 22%, var(--gold-soft));
+}
+
+.roundRug {
+  fill: var(--marble);
+}
+
+.rugLine {
+  fill: none;
+  stroke: var(--terracotta);
+  stroke-width: 3;
+  stroke-dasharray: 9 6;
+  opacity: 0.45;
+}
+
+.sofaOliveBack {
+  fill: var(--olive);
+}
+
+.seam {
+  stroke: var(--navy);
+  stroke-opacity: 0.2;
+  stroke-width: 2;
+}
+
+/* Terrace */
+.deck {
+  fill: color-mix(in srgb, var(--wood) 30%, var(--marble));
+}
+
+.deckJoint {
+  stroke: var(--navy);
+  stroke-opacity: 0.12;
+  stroke-width: 2;
+}
+
+.string {
+  fill: none;
+  stroke: var(--navy);
+  stroke-opacity: 0.5;
+  stroke-width: 1.5;
+}
+
+/* Desks */
+.desks {
+  --wood: color-mix(in srgb, var(--terracotta) 45%, var(--navy));
+
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.desk {
+  fill: color-mix(in srgb, var(--terracotta) 32%, var(--gold-soft));
+}
+
+.myDesk {
+  fill: color-mix(in srgb, var(--terracotta) 32%, var(--gold-soft));
+  stroke: var(--terracotta);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.chair {
+  fill: color-mix(in srgb, var(--navy) 32%, var(--marble-white));
+}
+
+.laptop {
+  fill: color-mix(in srgb, var(--navy) 80%, var(--marble-white));
+}
+
+.screen {
+  fill: color-mix(in srgb, var(--navy) 22%, var(--marble-white));
+}
+
+.lampOff {
+  fill: color-mix(in srgb, var(--stone) 70%, var(--navy));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam {
+    animation: none;
+  }
+}

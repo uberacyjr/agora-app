@@ -21,6 +21,9 @@ export function TopNav() {
         <NavLink to={{ pathname: '/square', search }} className={linkClass}>
           Square
         </NavLink>
+        <NavLink to={{ pathname: '/office', search }} className={linkClass}>
+          Office
+        </NavLink>
         <NavLink to={{ pathname: '/world', search }} className={linkClass}>
           World
         </NavLink>

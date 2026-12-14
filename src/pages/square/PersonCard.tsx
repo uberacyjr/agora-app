@@ -56,7 +56,7 @@ export function PersonCard({ person, shared, onClose }: PersonCardProps) {
       )}
 
       <section className={styles.section}>
-        <h4>Right now</h4>
+        <h3>Right now</h3>
         <ZoneStatus person={person} />
         {person.id !== ME && person.status === 'busy' && (
           <p className={styles.muted}>{firstName(person)} is heads down for a while, and may wave back later.</p>
@@ -64,7 +64,7 @@ export function PersonCard({ person, shared, onClose }: PersonCardProps) {
       </section>
 
       <section className={styles.section}>
-        <h4>Time at the company</h4>
+        <h3>Time at the company</h3>
         <p>
           At the company since {since} · {tenure(person.joined).label}
         </p>
@@ -72,7 +72,7 @@ export function PersonCard({ person, shared, onClose }: PersonCardProps) {
       </section>
 
       <section className={styles.section}>
-        <h4>Hobbies</h4>
+        <h3>Hobbies</h3>
         {shared.length > 0 && <p className={styles.shared}>You both love {hobbyList(shared)}</p>}
         {person.hobbies.length === 0 && <p className={styles.muted}>No hobbies added yet.</p>}
         <div className={styles.hobbies}>

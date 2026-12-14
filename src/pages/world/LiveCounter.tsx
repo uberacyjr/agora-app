@@ -4,8 +4,8 @@ import styles from './LiveCounter.module.css'
 
 const DURATION = 1200
 
-/** The global counter, rolling smoothly from each value to the next. */
-export function LiveCounter() {
+/** The worldwide number, rolling smoothly from each value to the next. */
+export function LiveNumber() {
   const target = useWorld((s) => s.globalCount)
   const [shown, setShown] = useState(target)
   const shownRef = useRef(target)
@@ -23,9 +23,16 @@ export function LiveCounter() {
     return () => cancelAnimationFrame(frame)
   }, [target])
 
+  return shown.toLocaleString('en')
+}
+
+export function LiveCounter() {
   return (
     <h1 className={styles.counter}>
-      <span className={styles.number}>{shown.toLocaleString('en')}</span> people are working alongside you right now
+      <span className={styles.number}>
+        <LiveNumber />
+      </span>{' '}
+      people are working alongside you right now
     </h1>
   )
 }

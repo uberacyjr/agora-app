@@ -24,12 +24,12 @@ Add `?demo` to any address to record a video where every take is the same: https
 
 | Second | |
 | --- | --- |
-| 4 | Sofía walks into the Café |
+| 4 | Sofía walks into the Café (in the Office, to the coffee machine) |
 | 9 | Sofía waves at you |
 | 20–35 | The World Map's counter climbs by about 700 people (open the map before this) |
 | 38 | A wellbeing nudge appears |
 
-Without a profile you go through onboarding first and the script starts when you enter the square. To record another take, reload the page; to include onboarding again, press "Start over". Demo mode stays on while `?demo` is in the address, also between the Square and the World Map. Keep the tab in front: browsers slow down the timers of hidden tabs. The script is in `src/touches/demo.ts`.
+Without a profile you go through onboarding first and the script starts when you enter the square. To record another take, reload the page; to include onboarding again, press "Start over". Demo mode stays on while `?demo` is in the address, also between the Square, the Office and the World Map. Keep the tab in front: browsers slow down the timers of hidden tabs. The script is in `src/touches/demo.ts`.
 
 ### Deploy to GitHub Pages
 
@@ -37,7 +37,7 @@ Without a profile you go through onboarding first and the script starts when you
 2. Push or merge to `main`. `.github/workflows/deploy.yml` builds and deploys; follow it in the Actions tab (it can also be started there by hand with "Run workflow").
 3. Open https://uberacyjr.github.io/agora-app/.
 
-The app is served as the project site under `/agora-app/` (`base` in `vite.config.ts`, router `basename` from `import.meta.env.BASE_URL`). Pages has no SPA fallback, so the build copies `index.html` to `welcome.html`, `square.html` and `world.html`, which Pages serves at `/agora-app/square` and so on, and to `404.html` for any other address. A new route needs its copy too (`build` in `package.json`), or it opens with a 404 status.
+The app is served as the project site under `/agora-app/` (`base` in `vite.config.ts`, router `basename` from `import.meta.env.BASE_URL`). Pages has no SPA fallback, so the build copies `index.html` to `welcome.html`, `square.html`, `office.html` and `world.html`, which Pages serves at `/agora-app/square` and so on, and to `404.html` for any other address. A new route needs its copy too (`build` in `package.json`), or it opens with a 404 status.
 
 The link preview shown by chat apps is in `index.html`, with absolute addresses; its image is `public/preview.jpg` (1200×630).
 
@@ -45,27 +45,29 @@ The link preview shown by chat apps is in `index.html`, with absolute addresses;
 
 - `src/theme/tokens.css`: design tokens (palette, fonts, type scale, spacing, radii, shadows). Use the CSS variables, not raw hex.
 - `src/ui/`: shared primitives: `Button`, `Card`, `Chip`, `Avatar`, `StatusBubble`, `Drawer`, `ToastContainer` + `toast()`, `TenureBadge`, `TopNav`, `Footer`, and `StatusMenu` (my avatar in the header, which sets my status).
-- `src/pages/<route>/`: one folder per route (`welcome`, `square`, `world`, `styleguide`). Each screen's work stays in its own folder.
-- `src/touches/`: reactions, wellbeing nudges, the activity ticker and the demo script, shared by the Square and the World Map.
+- `src/pages/<route>/`: one folder per route (`welcome`, `square`, `office`, `world`, `styleguide`). Each screen's work stays in its own folder; the Office reuses the Square's avatars, person card and olive trees, and the World Map's live number.
+- `src/touches/`: reactions, wellbeing nudges, the activity ticker and the demo script, shared by the Square, the Office and the World Map.
 - `src/world/`: the shared world, below.
 
-Routes: `/welcome`, `/square`, `/world` (and `/styleguide`). Without a stored profile, every route except `/styleguide` redirects to `/welcome`; with one, `/` and `/welcome` go to `/square`.
+Routes: `/welcome`, `/square`, `/office`, `/world` (and `/styleguide`). Without a stored profile, every route except `/styleguide` redirects to `/welcome`; with one, `/` and `/welcome` go to `/square`.
 
 ## The shared world
 
-Every screen reads the same simulated world, so the Square, the Map and the ticker always agree. Types are in `src/world/types.ts`.
+Every screen reads the same simulated world, so the Square, the Office, the Map and the ticker always agree. Types are in `src/world/types.ts`.
 
 - **Company**: `COMPANY_NAME` in `src/world/company.ts`. Everyone in the data is a coworker at this one company.
 - **Catalogues** (`src/world/catalog.ts`): `HOBBIES` (24, each `{ id, label, emoji }`), `STATUSES` (each `{ id, label, emoji, description, zones }`), `ZONES` (each `{ id, label, description, emoji }`), `MOODS`, and `AVATAR_FACES` / `AVATAR_COLORS` for building an `AvatarSpec`.
 - **Status**: everyone, me included, has one of five statuses, and it alone decides where they are. It is about presence and wellbeing, never a judgement of someone's work.
 
-  | id | status | place in the Square (`zone`) |
-  | --- | --- | --- |
-  | `working` | 💻 Working | `focus-hall` |
-  | `busy` | 🎧 Busy | `focus-hall` |
-  | `coffee` | ☕ Coffee | `cafe` |
-  | `break` | 🌿 On a break | `garden` (default) or `hearth` |
-  | `away` | 🌙 Away | `away`: not drawn |
+  | id | status | place in the Square (`zone`) | place in the Office |
+  | --- | --- | --- | --- |
+  | `working` | 💻 Working | `focus-hall` | at their desk |
+  | `busy` | 🎧 Busy | `focus-hall` | at their desk, with headphones on |
+  | `coffee` | ☕ Coffee | `cafe` | at the coffee machine |
+  | `break` | 🌿 On a break | `garden` (default) or `hearth` | on the terrace (`garden`) or the sofas (`hearth`) |
+  | `away` | 🌙 Away | `away`: not drawn | not drawn; their desk is empty, with its lamp off |
+
+  The Office shows all 60 coworkers and me. Desks never change: they follow the order of `PEOPLE`, with my square around me (`src/pages/office/office.ts`).
 
   `setStatus(personId, status, zone?)` in the store is the one operation that sets it, for a coworker or for me (`ME`); `zone` only chooses between the Garden and the Hearth for a break. Never write `status` or `zone` directly. A future Slack or Teams connector would call this same operation with the status it receives. Walking in the Square (`walkTo(zone)`) goes through it too: the Focus Hall gives Working, unless I am already there as Busy.
 

@@ -10,7 +10,7 @@ interface DrawerProps {
 
 /** Side panel sliding in from the right; Escape or the backdrop closes it. Keeps the focus inside while open. */
 export function Drawer({ open, onClose, title, children }: DrawerProps) {
-  const drawerRef = useRef<HTMLElement>(null)
+  const drawerRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
   if (!open) return null
   return (
     <div className={styles.backdrop} onClick={onClose}>
-      <aside
+      <div
         ref={drawerRef}
         className={styles.drawer}
         role="dialog"
@@ -48,13 +48,13 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <header className={styles.header}>
-          <h3>{title}</h3>
+          <h2>{title}</h2>
           <button ref={closeRef} type="button" className={styles.close} aria-label="Close" onClick={onClose}>
             ×
           </button>
         </header>
         {children}
-      </aside>
+      </div>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Ticker } from '../../touches/Ticker'
 import { useWorld } from '../../world/store'
 import type { HobbyId, Person } from '../../world/types'
 import { HobbyHighlight } from './HobbyHighlight'
@@ -37,6 +38,7 @@ export function SquarePage() {
           onChoose={setHobby}
         />
       </header>
+      <Ticker />
 
       <div className={styles.scroller}>
         <div className={styles.scene}>

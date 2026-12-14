@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
+import { Ticker } from '../../touches/Ticker'
 import { useWorld } from '../../world/store'
 import { CityPanel } from './CityPanel'
 import { LiveCounter } from './LiveCounter'
@@ -28,6 +29,7 @@ export function WorldPage() {
   return (
     <main className={styles.page}>
       <LiveCounter />
+      <Ticker />
       <div className={styles.frame}>
         <div className={styles.map} style={{ '--aspect': MAP_WIDTH / MAP_HEIGHT } as CSSProperties}>
           <svg className={styles.geography} viewBox={`0 ${MAP_TOP} ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true">

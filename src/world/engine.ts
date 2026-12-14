@@ -58,7 +58,7 @@ function makeRng(state: number) {
 type Rng = ReturnType<typeof makeRng>
 
 const hourFormats = new Map<string, Intl.DateTimeFormat>()
-function localHour(clock: number, timezone: string) {
+export function localHour(clock: number, timezone: string) {
   let format = hourFormats.get(timezone)
   if (!format) {
     format = new Intl.DateTimeFormat('en-GB', { timeZone: timezone, hour: 'numeric', hourCycle: 'h23' })

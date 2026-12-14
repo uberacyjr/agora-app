@@ -1,0 +1,42 @@
+.intro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.intro p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.section {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.section h4 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.section p {
+  margin: 0 0 var(--space-2);
+}
+
+.section .shared {
+  color: var(--olive);
+  font-weight: 600;
+}
+
+.hobbies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

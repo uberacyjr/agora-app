@@ -1,13 +1,90 @@
+import { useMemo, useState } from 'react'
 import { useWorld } from '../../world/store'
+import type { HobbyId, Person } from '../../world/types'
+import { HobbyHighlight } from './HobbyHighlight'
+import { ME, meAsPerson } from './me'
+import { PersonCard } from './PersonCard'
+import { sharedHobbies, SQUARE_ZONES } from './square'
+import { SquareAvatar } from './SquareAvatar'
+import { Fountain, SquareIllustration } from './SquareIllustration'
 import styles from './SquarePage.module.css'
 
-// Placeholder: the Square work order replaces this page.
 export function SquarePage() {
-  const inSquare = useWorld((s) => s.people.filter((p) => p.inMySquare && p.zone !== 'away').length)
+  const people = useWorld((s) => s.people)
+  const me = useWorld((s) => s.me)!
+  const updateProfile = useWorld((s) => s.updateProfile)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [hobby, setHobby] = useState<HobbyId | null>(null)
+
+  const everyone = useMemo(() => [meAsPerson(me), ...people.filter((p) => p.inMySquare)], [me, people])
+  const here = everyone.filter((p) => p.zone !== 'away')
+  const open = everyone.find((p) => p.id === openId)
+  const sharedWithMe = (person: Person) => (person.id === ME ? [] : sharedHobbies(person, me.hobbies))
+
   return (
     <main className={styles.page}>
-      <h1>Your square</h1>
-      <p>{inSquare} coworkers are in the square right now.</p>
+      <header className={styles.header}>
+        <div>
+          <h1>The Agora Square</h1>
+          <p>
+            {here.length} {here.length === 1 ? 'person is' : 'people are'} here now. Choose a zone to walk there.
+          </p>
+        </div>
+        <HobbyHighlight
+          mine={me.hobbies}
+          chosen={hobby}
+          count={here.filter((p) => hobby && p.hobbies.includes(hobby)).length}
+          onChoose={setHobby}
+        />
+      </header>
+
+      <div className={styles.scroller}>
+        <div className={styles.scene}>
+          <SquareIllustration />
+          {SQUARE_ZONES.map((zone) => {
+            const count = here.filter((p) => p.zone === zone.id).length
+            return (
+              <button
+                key={zone.id}
+                type="button"
+                className={styles.zone}
+                aria-pressed={me.zone === zone.id}
+                onClick={() => updateProfile({ zone: zone.id })}
+              >
+                <span className={styles.plate}>
+                  <span className={styles.name}>{zone.label}</span>
+                  <span className={styles.meaning}>{zone.description}</span>
+                  <span className={styles.count}>
+                    {count} {count === 1 ? 'person' : 'people'} here
+                  </span>
+                </span>
+              </button>
+            )
+          })}
+          <Fountain />
+          {everyone.map((person, i) => (
+            <SquareAvatar
+              key={person.id}
+              person={person}
+              index={i}
+              affinity={sharedWithMe(person).length > 0}
+              highlighted={hobby ? person.hobbies.includes(hobby) : undefined}
+              onOpen={setOpenId}
+            />
+          ))}
+        </div>
+      </div>
+
+      <p className={styles.legend}>
+        <span>🌱 New to the company</span>
+        {me.hobbies.length > 0 && (
+          <span>
+            <span className={styles.heart}>♥</span> Shares a hobby with you
+          </span>
+        )}
+      </p>
+
+      {open && <PersonCard person={open} shared={sharedWithMe(open)} onClose={() => setOpenId(null)} />}
     </main>
   )
 }

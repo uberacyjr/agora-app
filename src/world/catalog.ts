@@ -1,4 +1,4 @@
-import type { Hobby, Mood, Zone } from './types'
+import type { Hobby, Mood, Status, Zone } from './types'
 
 export const HOBBIES: Hobby[] = [
   { id: 'hiking', label: 'Hiking', emoji: '🥾' },
@@ -28,19 +28,28 @@ export const HOBBIES: Hobby[] = [
 ]
 
 export const ZONES: Zone[] = [
-  { id: 'focus-hall', label: 'Focus Hall', description: 'Deep, quiet work', emoji: '🏛️', isBreak: false },
-  { id: 'cafe', label: 'Café', description: 'Light chat and company', emoji: '☕', isBreak: true },
-  { id: 'garden', label: 'Garden', description: 'A break, a walk, fresh air', emoji: '🌿', isBreak: true },
-  { id: 'hearth', label: 'Hearth', description: 'Winding down, support, end of day', emoji: '🔥', isBreak: false },
+  { id: 'focus-hall', label: 'Focus Hall', description: 'Deep, quiet work', emoji: '🏛️' },
+  { id: 'cafe', label: 'Café', description: 'Light chat and company', emoji: '☕' },
+  { id: 'garden', label: 'Garden', description: 'A break, a walk, fresh air', emoji: '🌿' },
+  { id: 'hearth', label: 'Hearth', description: 'A break to wind down, support, end of day', emoji: '🔥' },
   // Offline: never drawn as a zone in the square.
-  { id: 'away', label: 'Away', description: 'Offline', emoji: '🌙', isBreak: false },
+  { id: 'away', label: 'Away', description: 'Offline', emoji: '🌙' },
+]
+
+/** The five statuses, and where each one places people. */
+export const STATUSES: Status[] = [
+  { id: 'working', label: 'Working', emoji: '💻', description: 'At the desk, a hello is welcome', zones: ['focus-hall'] },
+  { id: 'busy', label: 'Busy', emoji: '🎧', description: 'Heads down for a while', zones: ['focus-hall'] },
+  { id: 'coffee', label: 'Coffee', emoji: '☕', description: 'Having a coffee, come and join', zones: ['cafe'] },
+  { id: 'break', label: 'On a break', emoji: '🌿', description: 'Fresh air, or a seat by the fire', zones: ['garden', 'hearth'] },
+  { id: 'away', label: 'Away', emoji: '🌙', description: 'Out for now, see you soon', zones: ['away'] },
 ]
 
 export const MOODS: Mood[] = [
   { id: 'focused', label: 'Focused', emoji: '🎯' },
   { id: 'happy', label: 'Happy', emoji: '😊' },
   { id: 'calm', label: 'Calm', emoji: '🍃' },
-  { id: 'busy', label: 'Busy', emoji: '⏳' },
+  { id: 'stretched', label: 'Stretched', emoji: '⏳' },
   { id: 'tired', label: 'Tired', emoji: '😴' },
   { id: 'chatty', label: 'Up for a chat', emoji: '💬' },
 ]

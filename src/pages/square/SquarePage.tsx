@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Ticker } from '../../touches/Ticker'
-import { useWorld } from '../../world/store'
+import { statusOf } from '../../world/status'
+import { ME, useWorld } from '../../world/store'
 import type { HobbyId, Person } from '../../world/types'
 import { HobbyHighlight } from './HobbyHighlight'
-import { ME, meAsPerson } from './me'
+import { meAsPerson } from './me'
 import { PersonCard } from './PersonCard'
 import { sharedHobbies, SQUARE_ZONES } from './square'
 import { SquareAvatar } from './SquareAvatar'
@@ -13,7 +14,7 @@ import styles from './SquarePage.module.css'
 export function SquarePage() {
   const people = useWorld((s) => s.people)
   const me = useWorld((s) => s.me)!
-  const updateProfile = useWorld((s) => s.updateProfile)
+  const walkTo = useWorld((s) => s.walkTo)
   const [openId, setOpenId] = useState<string | null>(null)
   const [hobby, setHobby] = useState<HobbyId | null>(null)
 
@@ -53,7 +54,7 @@ export function SquarePage() {
                 type="button"
                 className={styles.zone}
                 aria-pressed={me.zone === zone.id}
-                onClick={() => updateProfile({ zone: zone.id })}
+                onClick={() => walkTo(zone.id)}
               >
                 <span className={styles.plate}>
                   <span className={styles.name}>{zone.label}</span>
@@ -80,6 +81,9 @@ export function SquarePage() {
       </div>
 
       <p className={styles.legend}>
+        <span>
+          {statusOf('busy').emoji} {statusOf('busy').label}
+        </span>
         <span>🌱 New to the company</span>
         {me.hobbies.length > 0 && (
           <span>

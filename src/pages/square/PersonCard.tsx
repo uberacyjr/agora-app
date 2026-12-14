@@ -1,15 +1,14 @@
 import { ReactionBurst } from '../../touches/ReactionBurst'
 import { sendReaction } from '../../touches/reactions'
-import { REACTIONS } from '../../touches/sentences'
+import { firstName, REACTIONS } from '../../touches/sentences'
 import { Avatar } from '../../ui/Avatar'
 import { Button } from '../../ui/Button'
 import { Chip } from '../../ui/Chip'
 import { Drawer } from '../../ui/Drawer'
 import { TenureBadge } from '../../ui/TenureBadge'
-import { useWorld } from '../../world/store'
+import { ME, useWorld } from '../../world/store'
 import { tenure } from '../../world/tenure'
 import type { HobbyId, Person, ReactionId } from '../../world/types'
-import { ME } from './me'
 import styles from './PersonCard.module.css'
 import { hobbyList, hobbyOf } from './square'
 import { ZoneStatus } from './ZoneStatus'
@@ -59,6 +58,9 @@ export function PersonCard({ person, shared, onClose }: PersonCardProps) {
       <section className={styles.section}>
         <h4>Right now</h4>
         <ZoneStatus person={person} />
+        {person.id !== ME && person.status === 'busy' && (
+          <p className={styles.muted}>{firstName(person)} is heads down for a while, and may wave back later.</p>
+        )}
       </section>
 
       <section className={styles.section}>

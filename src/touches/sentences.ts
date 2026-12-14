@@ -1,5 +1,5 @@
-import { MOODS, ZONES } from '../world/catalog'
-import type { ActivityDetails, City, Person, ReactionId } from '../world/types'
+import { MOODS } from '../world/catalog'
+import type { ActivityDetails, City, Person, ReactionId, StatusId } from '../world/types'
 
 export const REACTIONS: Record<ReactionId, { label: string; emoji: string }> = {
   wave: { label: 'Wave', emoji: '👋' },
@@ -7,19 +7,22 @@ export const REACTIONS: Record<ReactionId, { label: string; emoji: string }> = {
   cheer: { label: 'You got this', emoji: '💪' },
 }
 
+const DOING: Record<Exclude<StatusId, 'away'>, string> = {
+  working: 'at their desk',
+  busy: 'heads down for a while',
+  coffee: 'having a coffee',
+  break: 'taking a break',
+}
+
 export const firstName = (person: Person) => person.name.split(' ')[0]
 
-/** An activity event as a short human sentence, e.g. 'Lena joined the Garden in Berlin'. */
+/** An activity event as a short human sentence, e.g. 'Lena in Berlin is having a coffee'. */
 export function eventSentence(event: ActivityDetails, person: Person, city: City): string {
   const name = firstName(person)
-  const zone = 'zone' in event && ZONES.find((z) => z.id === event.zone)!.label
   switch (event.type) {
-    case 'joined':
-      return `${name} joined the ${zone} in ${city.name}`
-    case 'break':
-      return `${name} in ${city.name} is taking a break in the ${zone}`
-    case 'moved':
-      return event.zone === 'away' ? `${name} in ${city.name} said goodbye for now` : `${name} in ${city.name} moved to the ${zone}`
+    case 'status':
+      if (event.status === 'away') return `${name} in ${city.name} said goodbye for now`
+      return `${name} in ${city.name} is ${event.from === 'away' ? 'back and ' : ''}${DOING[event.status]}`
     case 'mood':
       return event.mood === 'chatty'
         ? `${name} in ${city.name} is up for a chat`

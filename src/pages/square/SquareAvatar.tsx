@@ -2,9 +2,10 @@ import { memo, useState, type TransitionEvent } from 'react'
 import { ReactionBurst } from '../../touches/ReactionBurst'
 import { Avatar } from '../../ui/Avatar'
 import { StatusBubble } from '../../ui/StatusBubble'
+import { statusOf } from '../../world/status'
+import { ME } from '../../world/store'
 import { tenure } from '../../world/tenure'
 import type { Person } from '../../world/types'
-import { ME } from './me'
 import { placeOf, SCENE } from './square'
 import styles from './SquareAvatar.module.css'
 import { ZoneStatus } from './ZoneStatus'
@@ -61,6 +62,7 @@ export const SquareAvatar = memo(function SquareAvatar({
         aria-label={[
           person.name,
           isMe && 'you',
+          person.status === 'busy' && 'busy',
           isNew && 'new to the company',
           affinity && 'shares a hobby with you',
         ]
@@ -75,6 +77,7 @@ export const SquareAvatar = memo(function SquareAvatar({
         onBlur={() => setBubble(false)}
       >
         <Avatar avatar={person.avatar} name={person.name} />
+        {person.status === 'busy' && <span className={styles.headphones}>{statusOf('busy').emoji}</span>}
         {isNew && <span className={styles.sprout}>🌱</span>}
         {affinity && <span className={styles.affinity}>♥</span>}
         {isMe && <span className={styles.you}>You</span>}

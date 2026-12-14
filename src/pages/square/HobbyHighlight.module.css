@@ -1,0 +1,26 @@
+.control {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Keeps its height when empty, so choosing a hobby doesn't push the square down. */
+.result {
+  min-height: 32px;
+}
+
+.select {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--navy);
+  font: inherit;
+  font-size: var(--text-sm);
+}

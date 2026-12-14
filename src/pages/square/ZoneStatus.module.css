@@ -1,0 +1,14 @@
+.mood,
+.task,
+.time {
+  display: block;
+}
+
+.mood {
+  font-weight: 600;
+}
+
+.time {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}

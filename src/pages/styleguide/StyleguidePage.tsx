@@ -8,7 +8,8 @@ import { StatusBubble } from '../../ui/StatusBubble'
 import { TenureBadge } from '../../ui/TenureBadge'
 import { toast } from '../../ui/toast'
 import { TopNav } from '../../ui/TopNav'
-import { HOBBIES, MOODS, ZONES } from '../../world/catalog'
+import { HOBBIES, MOODS, STATUSES, ZONES } from '../../world/catalog'
+import { statusOf } from '../../world/status'
 import { useWorld } from '../../world/store'
 import { monthsAgo } from '../../world/tenure'
 import type { ActivityEvent, Person } from '../../world/types'
@@ -107,6 +108,18 @@ export function StyleguidePage() {
         </section>
 
         <section>
+          <h2>Statuses</h2>
+          <ul>
+            {STATUSES.map((s) => (
+              <li key={s.id}>
+                {s.emoji} <strong>{s.label}</strong>: {s.description} (
+                {s.zones.map((id) => ZONES.find((z) => z.id === id)!.label).join(' or ')})
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
           <h2>Hobbies</h2>
           <div className={styles.row}>
             {HOBBIES.map((h) => (
@@ -123,14 +136,9 @@ export function StyleguidePage() {
 
 function describe(event: ActivityEvent, people: Person[]) {
   const name = people.find((p) => p.id === event.personId)?.name
-  const zone = (id: string) => ZONES.find((z) => z.id === id)!.label
   switch (event.type) {
-    case 'joined':
-      return `${name} joined, in ${zone(event.zone)}`
-    case 'moved':
-      return `${name} moved from ${zone(event.from)} to ${zone(event.zone)}`
-    case 'break':
-      return `${name} started a break in ${zone(event.zone)}`
+    case 'status':
+      return `${name} went from ${statusOf(event.from).label} to ${statusOf(event.status).label}`
     case 'mood':
       return `${name} is now ${MOODS.find((m) => m.id === event.mood)!.label.toLowerCase()}`
     case 'reaction':
@@ -175,7 +183,7 @@ function DebugSection() {
           <ul className={styles.list}>
             {square.map((p) => (
               <li key={p.id}>
-                {p.avatar.face} {p.name}: {ZONES.find((z) => z.id === p.zone)!.label},{' '}
+                {p.avatar.face} {p.name}: {statusOf(p.status).label}, {ZONES.find((z) => z.id === p.zone)!.label},{' '}
                 {MOODS.find((m) => m.id === p.mood)!.emoji}
               </li>
             ))}

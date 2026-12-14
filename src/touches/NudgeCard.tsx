@@ -6,7 +6,7 @@ import { NUDGES, useNudges } from './nudges'
 export function NudgeCard() {
   const id = useNudges((s) => s.nudge)
   const dismiss = useNudges((s) => s.dismiss)
-  const updateProfile = useWorld((s) => s.updateProfile)
+  const walkTo = useWorld((s) => s.walkTo)
   const nudge = id && NUDGES[id]
   return (
     <div role="status">
@@ -17,7 +17,7 @@ export function NudgeCard() {
           </p>
           <div className={styles.actions}>
             {/* Walking there also closes the nudge, see startNudges. */}
-            <Button size="sm" onClick={() => updateProfile({ zone: nudge.zone })}>
+            <Button size="sm" onClick={() => walkTo(nudge.zone)}>
               {nudge.action}
             </Button>
             <Button size="sm" variant="ghost" onClick={dismiss}>

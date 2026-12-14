@@ -1,7 +1,5 @@
-import { useWorld } from '../../world/store'
+import { ME, useWorld } from '../../world/store'
 import type { MyProfile, Person } from '../../world/types'
-
-export const ME = 'me'
 
 // The profile has no "entered at", so it is tracked here, at module level: it
 // survives visits to other pages and restarts whenever my zone changes

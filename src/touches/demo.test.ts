@@ -13,6 +13,7 @@ const me: MyProfile = {
   task: '',
   hobbies: [],
   joined: { month: 1, year: 2026 },
+  status: 'break',
   zone: 'garden',
 }
 const world = () => useWorld.getState()
@@ -46,9 +47,12 @@ it('plays the same script in every take', () => {
 
   const { events, counts, nudges } = first
   const wave = events.find((e) => e.type === 'reaction')!
-  const joined = events.find((e) => e.type === 'joined' && e.personId === wave.personId)!
-  expect(wave).toMatchObject({ reaction: 'wave', toMe: true })
-  expect(joined.at).toBeLessThan(wave.at)
+  const guest = world().people.find((p) => p.name === 'Sofía Marín')!
+  const joined = events.find((e) => e.type === 'status' && e.personId === guest.id)!
+  // Her only change before waving: from Away to the Café at 4 s, then the wave at 9 s (5x speed).
+  const start = world().clock - 60_000 * 5
+  expect(joined).toMatchObject({ from: 'away', status: 'coffee', at: start + 4000 * 5 })
+  expect(wave).toMatchObject({ personId: guest.id, reaction: 'wave', toMe: true, at: start + 9000 * 5 })
   expect(counts[39] - counts[18]).toBeGreaterThan(500)
   expect(nudges).toEqual([[38, 'stretch']])
   vi.useRealTimers()

@@ -1,10 +1,11 @@
+.status,
 .mood,
 .task,
 .time {
   display: block;
 }
 
-.mood {
+.status {
   font-weight: 600;
 }
 

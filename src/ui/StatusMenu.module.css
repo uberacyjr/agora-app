@@ -1,0 +1,101 @@
+.wrapper {
+  position: relative;
+  outline: none;
+}
+
+.button {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The button names itself, so the avatar's native tooltip stays out of the menu's way. */
+.button > * {
+  pointer-events: none;
+}
+
+.button > :first-child {
+  display: flex;
+}
+
+.badge {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--marble-white);
+  box-shadow: var(--shadow-sm);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-3));
+  left: 0;
+  z-index: 10;
+  width: 290px;
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.item {
+  display: flex;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--navy);
+  font: inherit;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus {
+  background: var(--marble-shade);
+}
+
+.item[aria-checked='true'] {
+  background: var(--olive-soft);
+}
+
+.meaning {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.check {
+  margin-left: auto;
+  color: var(--olive);
+  font-weight: 600;
+}
+
+/* Phones: along the header's right edge (the nav is the reference), so it always fits. */
+@media (max-width: 720px) {
+  .wrapper {
+    position: static;
+  }
+
+  .menu {
+    top: 100%;
+    right: var(--space-2);
+    left: auto;
+    width: min(290px, 100% - 2 * var(--space-2));
+  }
+}

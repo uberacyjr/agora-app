@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useToasts } from '../ui/toast'
-import { MOODS, ZONES } from '../world/catalog'
-import { useWorld } from '../world/store'
+import { MOODS, STATUSES } from '../world/catalog'
+import { ME, useWorld } from '../world/store'
 import type { ActivityDetails, MyProfile, ZoneId } from '../world/types'
 import { NUDGES, nextNudge, startNudges, useNudges, type NudgeId, type NudgeLog } from './nudges'
 import { sendReaction, startIncomingReactions } from './reactions'
@@ -24,6 +24,7 @@ const me: MyProfile = {
   task: '',
   hobbies: [],
   joined: { month: 1, year: 2026 },
+  status: 'coffee',
   zone: 'cafe',
 }
 const world = () => useWorld.getState()
@@ -57,26 +58,48 @@ function watch(minutes: number) {
 
 describe('nudges', () => {
   it('suggests the Garden after a long stay in the Focus Hall, and walking there closes it', () => {
-    world().updateProfile({ zone: 'focus-hall' })
+    world().walkTo('focus-hall')
     expect(watch(19)).toEqual([])
     expect(watch(2).map((n) => n.id)).toEqual(['garden'])
-    world().updateProfile({ zone: NUDGES.garden.zone })
-    expect(world().me!.zone).toBe('garden')
+    world().walkTo(NUDGES.garden.zone)
+    expect(world().me).toMatchObject({ status: 'break', zone: 'garden' })
     expect(useNudges.getState().nudge).toBeNull()
   })
 
   it('stays away once dismissed', () => {
-    world().updateProfile({ zone: 'focus-hall' })
+    world().walkTo('focus-hall')
     watch(21)
     useNudges.getState().dismiss()
     expect(watch(10)).toEqual([])
   })
 
   it('never shows two less than four minutes apart, over a whole day', () => {
-    world().updateProfile({ zone: 'focus-hall' })
+    world().walkTo('focus-hall')
     const seen = watch(24 * 60)
     expect(new Set(seen.map((n) => n.id))).toEqual(new Set(['garden', 'water', 'stretch', 'hearth']))
     for (let i = 1; i < seen.length; i++) expect(seen[i].at - seen[i - 1].at).toBeGreaterThanOrEqual(4 * MINUTE)
+  })
+
+  it('leave me with the matching status', () => {
+    const left = Object.values(NUDGES).map(({ zone }) => {
+      world().walkTo(zone)
+      return [world().me!.status, world().me!.zone]
+    })
+    expect(left).toEqual([['break', 'garden'], ['coffee', 'cafe'], ['break', 'garden'], ['break', 'hearth']])
+  })
+
+  it('counts the stay in the Focus Hall on when I switch between Working and Busy', () => {
+    world().setStatus(ME, 'working')
+    expect(watch(15)).toEqual([])
+    world().setStatus(ME, 'busy')
+    expect(watch(6).map((n) => n.id)).toEqual(['garden'])
+  })
+
+  it('shows none while I am Away, and some again once I am back', () => {
+    world().setStatus(ME, 'away')
+    expect(watch(24 * 60)).toEqual([])
+    world().setStatus(ME, 'working')
+    expect(watch(60)).not.toEqual([])
   })
 
   it('keeps the gap when several are due at once', () => {
@@ -117,6 +140,33 @@ describe('reactions', () => {
     world().setPaused(false)
   })
 
+  it.each(['busy', 'away'] as const)('get a kind maybe later to a coffee invite from someone %s', (status) => {
+    world().setPaused(true)
+    for (const { id } of world().people) {
+      world().setStatus(id, status)
+      sendReaction(world().people.find((p) => p.id === id)!, 'coffee')
+      vi.advanceTimersByTime(10_000)
+      expect(world().events[0]).toMatchObject({ type: 'reply', personId: id, accepted: false })
+    }
+    world().setPaused(false)
+  })
+
+  it.each(['busy', 'away'] as const)('do not reach me while I am %s, and do again afterwards', (status) => {
+    const received = () => {
+      let count = 0
+      for (let i = 0; i < 360; i++) {
+        const before = world().events
+        world().tick(10_000)
+        count += world().events.filter((e) => e.type === 'reaction' && !before.includes(e)).length
+      }
+      return count
+    }
+    world().setStatus(ME, status)
+    expect(received()).toBe(0)
+    world().setStatus(ME, 'coffee')
+    expect(received()).toBeGreaterThan(8)
+  })
+
   it('come from coworkers, at least two minutes apart', () => {
     const reactions = new Map<number, number>()
     for (let i = 0; i < 3600; i++) {
@@ -134,20 +184,21 @@ describe('wording', () => {
     const person = world().people[0]
     const city = world().cities.find((c) => c.id === person.cityId)!
     const details = [
-      ...ZONES.flatMap(({ id: zone }) => [
-        { type: 'joined', zone },
-        { type: 'moved', from: 'cafe', zone },
-        { type: 'break', from: 'hearth', zone },
+      ...STATUSES.flatMap(({ id: status }) => [
+        { type: 'status', from: 'away', status },
+        { type: 'status', from: 'working', status },
       ]),
       ...MOODS.map((m) => ({ type: 'mood', mood: m.id })),
       ...['wave', 'coffee', 'cheer'].flatMap((reaction) => [true, false].map((toMe) => ({ type: 'reaction', reaction, toMe }))),
       ...[true, false].map((accepted) => ({ type: 'reply', accepted })),
     ].map((d) => ({ ...d, personId: person.id }) as ActivityDetails)
     const sentences = details.map((d) => eventSentence(d, person, city))
-    expect(sentences).toContain('Amara joined the Garden in Lagos')
+    expect(sentences).toContain('Amara in Lagos is having a coffee')
+    expect(sentences).toContain('Amara in Lagos is heads down for a while')
+    expect(sentences).toContain('Amara in Lagos is back and taking a break')
     expect(sentences).toContain('Amara from Lagos waved at you')
     for (const text of [...sentences, ...Object.values(NUDGES).map((n) => `${n.message} ${n.action}`)]) {
-      expect(text).not.toMatch(/undefined|output|productiv|hour|task|work|deliver|efficien/i)
+      expect(text).not.toMatch(/undefined|idle|inactive|output|productiv|hour|task|work|deliver|efficien/i)
     }
   })
 })

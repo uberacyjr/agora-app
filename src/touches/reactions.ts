@@ -2,12 +2,14 @@ import { create } from 'zustand'
 import { toast } from '../ui/toast'
 import { DEMO } from '../world/demo'
 import { useWorld } from '../world/store'
-import type { Person, ReactionId } from '../world/types'
+import type { Person, ReactionId, StatusId } from '../world/types'
 import { eventSentence, firstName, REACTIONS } from './sentences'
 
 const MINUTE = 60_000
 /** Simulation time between two reactions from coworkers. */
 const INCOMING_EVERY = [2 * MINUTE, 5 * MINUTE]
+
+const isFree = ({ status }: { status: StatusId }) => status !== 'busy' && status !== 'away'
 
 /** Not random in demo mode, so a coffee invite always gets the same answer. */
 const random = DEMO ? () => 0 : Math.random
@@ -47,8 +49,9 @@ export function sendReaction(person: Person, reaction: ReactionId) {
     () => {
       const { me, people, addEvent } = useWorld.getState()
       if (!me) return
-      const online = people.find((p) => p.id === person.id)!.zone !== 'away'
-      const accepted = online && random() < 0.7
+      // Both when the invite was sent and now.
+      const free = isFree(person) && isFree(people.find((p) => p.id === person.id)!)
+      const accepted = free && random() < 0.7
       addEvent({ type: 'reply', personId: person.id, accepted })
       toast(pick(accepted ? ACCEPTED : MAYBE_LATER)(name), accepted ? '☕' : '💛')
     },
@@ -56,9 +59,10 @@ export function sendReaction(person: Person, reaction: ReactionId) {
   )
 }
 
-/** A coworker's reaction to me arrives. */
+/** A coworker's reaction to me arrives, unless I am Busy or Away. */
 export function receiveReaction(person: Person, reaction: ReactionId) {
-  const { cities, addEvent } = useWorld.getState()
+  const { me, cities, addEvent } = useWorld.getState()
+  if (!isFree(me!)) return
   const event = { type: 'reaction', personId: person.id, reaction, toMe: true } as const
   addEvent(event)
   toast(eventSentence(event, person, cities.find((c) => c.id === person.cityId)!), REACTIONS[reaction].emoji)
@@ -74,7 +78,7 @@ export function startIncomingReactions() {
     if (!s.me || !prev.me || s.clock < prev.clock) nextAt = next(s.clock)
     if (s.clock < nextAt) return
     nextAt = next(s.clock)
-    const person = pick(s.people.filter((p) => p.inMySquare && p.zone !== 'away'))
+    const person = pick(s.people.filter((p) => p.inMySquare && p.status !== 'away'))
     if (!person) return
     receiveReaction(person, pick(Object.keys(REACTIONS) as ReactionId[]))
   })

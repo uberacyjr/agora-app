@@ -1,7 +1,8 @@
-import { MOODS, ZONES } from './catalog'
+import { MOODS } from './catalog'
 import { CITIES } from './data/cities'
 import { PEOPLE } from './data/people'
-import type { ActivityEvent, City, MoodId, Person, ZoneId } from './types'
+import { statusIn, withStatus } from './status'
+import type { ActivityEvent, City, MoodId, Person, StatusId, ZoneId } from './types'
 
 /** Pure simulation core: same seed + same sequence of `advance` calls = same world. */
 export interface SimState {
@@ -16,7 +17,7 @@ export interface SimState {
   events: ActivityEvent[]
   rng: number
   nextEventId: number
-  nextMoveAt: number
+  nextStatusAt: number
   nextMoodAt: number
   nextDriftAt: number
 }
@@ -24,10 +25,12 @@ export interface SimState {
 export const EVENTS_CAP = 50
 
 const SECOND = 1000
-const MOVE_EVERY: [number, number] = [6 * SECOND, 18 * SECOND]
+const STATUS_EVERY: [number, number] = [5 * SECOND, 15 * SECOND]
 const MOOD_EVERY: [number, number] = [15 * SECOND, 40 * SECOND]
 const DRIFT_EVERY = 3 * SECOND
-const ZONE_WEIGHTS: Record<ZoneId, number> = { 'focus-hall': 40, cafe: 12, garden: 12, hearth: 16, away: 20 }
+/** The share of people with each status, at any moment. */
+const STATUS_WEIGHTS: Record<StatusId, number> = { working: 46, busy: 13, coffee: 10, break: 17, away: 14 }
+const BREAK_ZONES: ZoneId[] = ['garden', 'hearth']
 const SQUARE_ZONES: ZoneId[] = ['focus-hall', 'cafe', 'garden', 'hearth']
 
 /** mulberry32, with its state kept in SimState so runs can be replayed. */
@@ -44,8 +47,8 @@ function makeRng(state: number) {
     next,
     between: ([min, max]: [number, number]) => min + next() * (max - min),
     pick: <T,>(items: readonly T[]) => items[Math.floor(next() * items.length)],
-    weighted: <T extends string>(weights: Record<T, number>, exclude?: T) => {
-      const entries = (Object.entries(weights) as [T, number][]).filter(([k]) => k !== exclude)
+    weighted: <T extends string>(weights: Record<T, number>) => {
+      const entries = Object.entries(weights) as [T, number][]
       let r = next() * entries.reduce((sum, [, w]) => sum + w, 0)
       for (const [k, w] of entries) if ((r -= w) < 0) return k
       return entries[entries.length - 1][0]
@@ -95,17 +98,25 @@ function pickPerson(people: Person[], rng: Rng) {
   return rng.pick(pool)
 }
 
+/** A coworker with a new status; their time in the zone goes on when it doesn't move them. */
+export function changeStatus(person: Person, status: StatusId, at: number, zone?: ZoneId): Person {
+  const next = withStatus(person, status, zone)
+  return next.zone === person.zone ? next : { ...next, zoneSince: at }
+}
+
 export function createSim(seed: number, now: number): SimState {
   const rng = makeRng(seed)
-  const people: Person[] = PEOPLE.map((p) => ({
-    ...p,
-    zone: rng.weighted(ZONE_WEIGHTS),
-    zoneSince: now - Math.floor(rng.next() * 90 * 60 * SECOND),
-  }))
+  const people: Person[] = PEOPLE.map((p) => {
+    const since = now - Math.floor(rng.next() * 90 * 60 * SECOND)
+    return withStatus({ ...p, status: 'away', zone: 'away', zoneSince: since }, rng.weighted(STATUS_WEIGHTS), rng.pick(BREAK_ZONES))
+  })
   // Each of the four zones starts with someone from my square in it.
   const square = people.filter((p) => p.inMySquare)
   const offset = Math.floor(rng.next() * square.length)
-  SQUARE_ZONES.forEach((zone, i) => (square[(offset + i) % square.length].zone = zone))
+  SQUARE_ZONES.forEach((zone, i) => {
+    const person = square[(offset + i) % square.length]
+    Object.assign(person, withStatus(person, statusIn(zone), zone))
+  })
   const cities = CITIES.map((c) => ({
     ...c,
     count: Math.round(c.baseCount * activity(localHour(now, c.timezone)) * rng.between([0.9, 1.1])),
@@ -118,7 +129,7 @@ export function createSim(seed: number, now: number): SimState {
     globalCount: total(cities),
     events: [],
     nextEventId: 1,
-    nextMoveAt: now + rng.between(MOVE_EVERY),
+    nextStatusAt: now + rng.between(STATUS_EVERY),
     nextMoodAt: now + rng.between(MOOD_EVERY),
     nextDriftAt: now + DRIFT_EVERY,
     rng: rng.state,
@@ -129,7 +140,7 @@ export function createSim(seed: number, now: number): SimState {
 export function advance(state: SimState, ms: number): SimState {
   const rng = makeRng(state.rng)
   const end = state.clock + ms
-  let { people, cities, events, nextEventId, nextMoveAt, nextMoodAt, nextDriftAt } = state
+  let { people, cities, events, nextEventId, nextStatusAt, nextMoodAt, nextDriftAt } = state
   const newEvents: ActivityEvent[] = []
 
   const replace = (person: Person) => {
@@ -137,23 +148,22 @@ export function advance(state: SimState, ms: number): SimState {
   }
 
   for (;;) {
-    const at = Math.min(nextMoveAt, nextMoodAt, nextDriftAt)
+    const at = Math.min(nextStatusAt, nextMoodAt, nextDriftAt)
     if (at > end) break
     if (at === nextDriftAt) {
       cities = drift(cities, at, rng)
       nextDriftAt += DRIFT_EVERY
-    } else if (at === nextMoveAt) {
-      const person = pickPerson(people, rng)
-      const zone = rng.weighted(ZONE_WEIGHTS, person.zone)
-      const from = person.zone
-      replace({ ...person, zone, zoneSince: at })
-      const base = { id: nextEventId++, at, personId: person.id }
-      newEvents.push(
-        from === 'away'
-          ? { ...base, type: 'joined', zone }
-          : { ...base, type: ZONES.find((z) => z.id === zone)!.isBreak ? 'break' : 'moved', from, zone },
-      )
-      nextMoveAt += rng.between(MOVE_EVERY)
+    } else if (at === nextStatusAt) {
+      let person: Person
+      let status: StatusId
+      // Draws both again when nothing would change: that is what keeps the mix at STATUS_WEIGHTS over time.
+      do {
+        person = pickPerson(people, rng)
+        status = rng.weighted(STATUS_WEIGHTS)
+      } while (status === person.status)
+      replace(changeStatus(person, status, at, rng.pick(BREAK_ZONES)))
+      newEvents.push({ id: nextEventId++, at, personId: person.id, type: 'status', from: person.status, status })
+      nextStatusAt += rng.between(STATUS_EVERY)
     } else {
       const person = pickPerson(people, rng)
       const mood: MoodId = rng.pick(MOODS.filter((m) => m.id !== person.mood)).id
@@ -172,7 +182,7 @@ export function advance(state: SimState, ms: number): SimState {
     globalCount: cities === state.cities ? state.globalCount : total(cities),
     events,
     nextEventId,
-    nextMoveAt,
+    nextStatusAt,
     nextMoodAt,
     nextDriftAt,
     rng: rng.state,

@@ -1,0 +1,11 @@
+.counter {
+  margin: 0;
+  font-size: clamp(var(--text-xl), 3vw, var(--text-3xl));
+  text-align: center;
+}
+
+.number {
+  color: var(--gold);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}

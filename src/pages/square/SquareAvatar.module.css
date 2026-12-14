@@ -3,6 +3,8 @@
   top: 0;
   left: 0;
   z-index: 1;
+  /* Only the round button takes clicks; the corners around it belong to the floor. */
+  pointer-events: none;
   transition: transform 2.4s ease-in-out;
 }
 
@@ -34,6 +36,7 @@
   background: none;
   font: inherit;
   cursor: pointer;
+  pointer-events: auto;
   transition: opacity 0.3s;
 }
 
@@ -84,6 +87,14 @@
   position: absolute;
   top: -7px;
   right: -5px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.headphones {
+  position: absolute;
+  top: -7px;
+  left: -5px;
   font-size: 16px;
   line-height: 1;
 }

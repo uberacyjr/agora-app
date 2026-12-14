@@ -1,10 +1,10 @@
-import { useWorld } from '../world/store'
+import { ME, useWorld } from '../world/store'
 import { useNudges } from './nudges'
 import { receiveReaction } from './reactions'
 
 const SECOND = 1000
 const SPEED = 5
-const SEED = 5
+const SEED = 287
 // Fixed, so every take has the same day and night and the same counts. It must lie in the past:
 // a clock that goes backwards is how the rest of the app notices a restarted world.
 // 100 s before 14:00 UTC, when mornings and afternoons begin in many cities and the counter climbs.
@@ -18,18 +18,18 @@ const SCRIPT: { at: number; run: () => void }[] = [
   {
     at: 4,
     run: () => {
-      const { people, clock, addEvent } = useWorld.getState()
-      guestId = people.find((p) => p.inMySquare && p.zone === 'away')!.id
-      useWorld.setState({
-        people: people.map((p) => (p.id === guestId ? { ...p, zone: 'cafe', zoneSince: clock } : p)),
-      })
-      addEvent({ type: 'joined', personId: guestId, zone: 'cafe' })
+      const { people, setStatus } = useWorld.getState()
+      guestId = people.find((p) => p.inMySquare && p.status === 'away')!.id
+      setStatus(guestId, 'coffee')
     },
   },
   { at: 9, run: () => receiveReaction(useWorld.getState().people.find((p) => p.id === guestId)!, 'wave') },
   {
     at: 38,
-    run: () => useNudges.setState({ nudge: useWorld.getState().me!.zone === 'garden' ? 'water' : 'stretch' }),
+    run: () => {
+      const { zone } = useWorld.getState().me!
+      if (zone !== 'away') useNudges.setState({ nudge: zone === 'garden' ? 'water' : 'stretch' })
+    },
   },
 ]
 
@@ -40,7 +40,7 @@ export function startDemo() {
     next = 0
     // Clock first: any other change would run the whole script against the old, later clock.
     useWorld.getState().reseed(SEED, START)
-    useWorld.getState().updateProfile({ zone: 'cafe' })
+    useWorld.getState().setStatus(ME, 'coffee')
   }
 
   useNudges.getState().setMuted(false)

@@ -42,7 +42,7 @@ function Cypress({ x, y, scale }: { x: number; y: number; scale: number }) {
   )
 }
 
-function OliveTree({ x, y, scale }: { x: number; y: number; scale: number }) {
+export function OliveTree({ x, y, scale }: { x: number; y: number; scale: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       <ellipse cy="2" rx="34" ry="7" className={styles.shadow} />

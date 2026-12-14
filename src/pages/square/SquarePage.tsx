@@ -1,19 +1,22 @@
 import { useMemo, useState } from 'react'
 import { Ticker } from '../../touches/Ticker'
-import { useWorld } from '../../world/store'
+import { statusOf } from '../../world/status'
+import { ME, useWorld } from '../../world/store'
 import type { HobbyId, Person } from '../../world/types'
 import { HobbyHighlight } from './HobbyHighlight'
-import { ME, meAsPerson } from './me'
+import { meAsPerson } from './me'
 import { PersonCard } from './PersonCard'
-import { sharedHobbies, SQUARE_ZONES } from './square'
+import { placeOf, SCENE, sharedHobbies, SQUARE_ZONES } from './square'
 import { SquareAvatar } from './SquareAvatar'
 import { Fountain, SquareIllustration } from './SquareIllustration'
 import styles from './SquarePage.module.css'
 
+const UNIT = 100 / SCENE.width
+
 export function SquarePage() {
   const people = useWorld((s) => s.people)
   const me = useWorld((s) => s.me)!
-  const updateProfile = useWorld((s) => s.updateProfile)
+  const walkTo = useWorld((s) => s.walkTo)
   const [openId, setOpenId] = useState<string | null>(null)
   const [hobby, setHobby] = useState<HobbyId | null>(null)
 
@@ -53,7 +56,7 @@ export function SquarePage() {
                 type="button"
                 className={styles.zone}
                 aria-pressed={me.zone === zone.id}
-                onClick={() => updateProfile({ zone: zone.id })}
+                onClick={() => walkTo(zone.id)}
               >
                 <span className={styles.plate}>
                   <span className={styles.name}>{zone.label}</span>
@@ -66,20 +69,27 @@ export function SquarePage() {
             )
           })}
           <Fountain />
-          {everyone.map((person, i) => (
-            <SquareAvatar
-              key={person.id}
-              person={person}
-              index={i}
-              affinity={sharedWithMe(person).length > 0}
-              highlighted={hobby ? person.hobbies.includes(hobby) : undefined}
-              onOpen={setOpenId}
-            />
-          ))}
+          {everyone.map((person, i) => {
+            const { x, y } = placeOf(i, person.zone)
+            return (
+              <SquareAvatar
+                key={person.id}
+                person={person}
+                x={x * UNIT}
+                y={y * UNIT}
+                affinity={sharedWithMe(person).length > 0}
+                highlighted={hobby ? person.hobbies.includes(hobby) : undefined}
+                onOpen={setOpenId}
+              />
+            )
+          })}
         </div>
       </div>
 
       <p className={styles.legend}>
+        <span>
+          {statusOf('busy').emoji} {statusOf('busy').label}
+        </span>
         <span>🌱 New to the company</span>
         {me.hobbies.length > 0 && (
           <span>

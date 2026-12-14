@@ -16,7 +16,7 @@ export interface Hobby {
   emoji: string
 }
 
-/** The square's four zones, plus `away` (offline, never drawn in the square). `cafe` and `garden` are breaks. */
+/** The square's four zones, plus `away` (never drawn in the square). A person's status decides their zone. */
 export type ZoneId = 'focus-hall' | 'cafe' | 'garden' | 'hearth' | 'away'
 
 export interface Zone {
@@ -25,10 +25,22 @@ export interface Zone {
   /** One-line meaning, shown with the zone's name. */
   description: string
   emoji: string
-  isBreak: boolean
 }
 
-export type MoodId = 'focused' | 'happy' | 'calm' | 'busy' | 'tired' | 'chatty'
+export type StatusId = 'working' | 'busy' | 'coffee' | 'break' | 'away'
+
+/** What someone is up to. It is about presence and wellbeing, never a judgement of their work. */
+export interface Status {
+  id: StatusId
+  label: string
+  emoji: string
+  /** One-line meaning. */
+  description: string
+  /** Where people with this status can be; the first is the default. */
+  zones: ZoneId[]
+}
+
+export type MoodId = 'focused' | 'happy' | 'calm' | 'stretched' | 'tired' | 'chatty'
 
 export interface Mood {
   id: MoodId
@@ -55,6 +67,8 @@ export interface Person {
   cityId: string
   /** True for the 20–30 coworkers who share my square. */
   inMySquare: boolean
+  status: StatusId
+  /** Follows from `status`; on a break it says whether that is in the Garden or at the Hearth. */
   zone: ZoneId
   /** Simulation time (ms epoch, see WorldState.clock) when the person entered `zone`. */
   zoneSince: number
@@ -83,13 +97,11 @@ export interface City {
 export type ReactionId = 'wave' | 'coffee' | 'cheer'
 
 /**
- * joined: came online (left `away`); break: went to a break zone; moved: any other zone change;
+ * status: changed status;
  * reaction: between `personId` and me, `toMe` or from me; reply: `personId` answered my coffee invite.
  */
 export type ActivityDetails = { personId: string } & (
-  | { type: 'joined'; zone: ZoneId }
-  | { type: 'moved'; from: ZoneId; zone: ZoneId }
-  | { type: 'break'; from: ZoneId; zone: ZoneId }
+  | { type: 'status'; from: StatusId; status: StatusId }
   | { type: 'mood'; mood: MoodId }
   | { type: 'reaction'; reaction: ReactionId; toMe: boolean }
   | { type: 'reply'; accepted: boolean }
@@ -106,5 +118,7 @@ export interface MyProfile {
   /** 0 to 5 hobbies. */
   hobbies: HobbyId[]
   joined: JoinDate
+  status: StatusId
+  /** Follows from `status`, as in Person. */
   zone: ZoneId
 }

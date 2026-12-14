@@ -116,7 +116,6 @@ export function WelcomePage() {
         task: draft.task.trim(),
         hobbies: draft.hobbies,
         joined: { month: month!, year: year! },
-        zone: 'cafe',
       })
     } else {
       goTo(stepIndex + 1)

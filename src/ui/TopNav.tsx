@@ -1,8 +1,8 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { useNudges } from '../touches/nudges'
 import { useWorld } from '../world/store'
-import { Avatar } from './Avatar'
 import { Button } from './Button'
+import { StatusMenu } from './StatusMenu'
 import styles from './TopNav.module.css'
 
 const linkClass = ({ isActive }: { isActive: boolean }) => (isActive ? `${styles.link} ${styles.active}` : styles.link)
@@ -21,13 +21,16 @@ export function TopNav() {
         <NavLink to={{ pathname: '/square', search }} className={linkClass}>
           Square
         </NavLink>
+        <NavLink to={{ pathname: '/office', search }} className={linkClass}>
+          Office
+        </NavLink>
         <NavLink to={{ pathname: '/world', search }} className={linkClass}>
           World
         </NavLink>
       </nav>
       {me && (
         <div className={styles.me}>
-          <Avatar avatar={me.avatar} name={me.name} size="sm" />
+          <StatusMenu me={me} />
           <span className={styles.name}>{me.name}</span>
           <Button variant="ghost" size="sm" onClick={() => setMuted(!muted)}>
             <span aria-hidden="true">{muted ? '🔕' : '🔔'}</span>{' '}

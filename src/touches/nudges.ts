@@ -51,6 +51,7 @@ export interface NudgeLog {
 
 /** The nudge to show now, if any. `hour` is my local hour. */
 export function nextNudge(me: { zone: ZoneId; zoneSince: number }, hour: number, clock: number, log: NudgeLog): NudgeId | null {
+  if (me.zone === 'away') return null
   const { start, shown } = log
   const last = (id: NudgeId) => shown[id] ?? -Infinity
   if (clock - Math.max(start, ...Object.values(shown)) < GAP) return null

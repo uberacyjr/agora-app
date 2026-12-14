@@ -1,0 +1,126 @@
+/* As in the Square: the floor takes the height the window leaves it; below 1200px it
+   scrolls sideways instead of shrinking, so avatars never touch. */
+.page {
+  --scene-width: max(1200px, min(100vw - 2 * var(--space-6), (100vh - 288px) * 1340 / 646));
+
+  padding: var(--space-4) 0;
+}
+
+.header,
+.ticker,
+.legend {
+  width: min(var(--scene-width), 100% - 2 * var(--space-4));
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.header p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.number {
+  color: var(--navy);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.totals li {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
+/* The padding is room for the bubbles of the first row, which open over the header. */
+.scroller {
+  position: relative;
+  overflow-x: auto;
+  margin-top: -7.25rem;
+  padding: 8rem var(--space-5) var(--space-3);
+}
+
+.scene {
+  position: relative;
+  --color-focus: var(--navy);
+  isolation: isolate;
+  container-type: inline-size;
+  width: var(--scene-width);
+  aspect-ratio: 1340 / 646;
+  margin: 0 auto;
+}
+
+.lounge {
+  position: absolute;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 2.1cqw;
+  background: none;
+  color: var(--navy);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.lounge:hover {
+  border-color: var(--gold);
+}
+
+.lounge[aria-pressed='true'] {
+  border-color: var(--terracotta);
+}
+
+.plate {
+  position: absolute;
+  top: 0.5cqw;
+  left: 0.9cqw;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--marble-white);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.75rem;
+  white-space: nowrap;
+}
+
+.name {
+  margin-right: var(--space-1);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.heart {
+  color: var(--terracotta);
+}

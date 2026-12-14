@@ -25,6 +25,9 @@ export const HOBBIES: Hobby[] = [
   { id: 'dogs', label: 'Dogs', emoji: '🐕' },
   { id: 'cats', label: 'Cats', emoji: '🐈' },
   { id: 'coffee', label: 'Coffee', emoji: '☕' },
+  { id: 'gym', label: 'Gym', emoji: '🏋️' },
+  { id: 'crossfit', label: 'CrossFit', emoji: '🤸' },
+  { id: 'hyrox', label: 'Hyrox', emoji: '🛷' },
 ]
 
 export const ZONES: Zone[] = [

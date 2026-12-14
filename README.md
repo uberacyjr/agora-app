@@ -56,7 +56,7 @@ Routes: `/welcome`, `/square`, `/world` (and `/styleguide`). Without a stored pr
 Every screen reads the same simulated world, so the Square, the Map and the ticker always agree. Types are in `src/world/types.ts`.
 
 - **Company**: `COMPANY_NAME` in `src/world/company.ts`. Everyone in the data is a coworker at this one company.
-- **Catalogues** (`src/world/catalog.ts`): `HOBBIES` (24, each `{ id, label, emoji }`), `ZONES` (each `{ id, label, description, emoji, isBreak }`), `MOODS`, and `AVATAR_FACES` / `AVATAR_COLORS` for building an `AvatarSpec`.
+- **Catalogues** (`src/world/catalog.ts`): `HOBBIES` (27, each `{ id, label, emoji }`), `ZONES` (each `{ id, label, description, emoji, isBreak }`), `MOODS`, and `AVATAR_FACES` / `AVATAR_COLORS` for building an `AvatarSpec`.
 - **Zones**: the square has four zones; `away` is the offline state and is never drawn as a zone.
 
   | id | label | meaning | break |

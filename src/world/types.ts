@@ -8,6 +8,7 @@ export type HobbyId =
   | 'board-games' | 'photography' | 'running' | 'painting' | 'video-games' | 'baking'
   | 'cycling' | 'chess' | 'knitting' | 'climbing' | 'travel' | 'languages'
   | 'dancing' | 'film' | 'podcasts' | 'dogs' | 'cats' | 'coffee'
+  | 'gym' | 'crossfit' | 'hyrox'
 
 export interface Hobby {
   id: HobbyId

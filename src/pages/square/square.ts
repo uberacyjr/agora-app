@@ -38,9 +38,14 @@ export const sharedHobbies = (person: Person, mine: HobbyId[]) => person.hobbies
 
 export const hobbyOf = (id: HobbyId) => HOBBIES.find((h) => h.id === id)!
 
-/** e.g. 'hiking and coffee' */
+/** Brand names keep their capitals in a sentence. */
+const BRANDS: HobbyId[] = ['crossfit', 'hyrox']
+
+/** e.g. 'hiking and CrossFit' */
 export const hobbyList = (ids: HobbyId[]) =>
-  new Intl.ListFormat('en').format(ids.map((id) => hobbyOf(id).label.toLowerCase()))
+  new Intl.ListFormat('en').format(
+    ids.map((id) => (BRANDS.includes(id) ? hobbyOf(id).label : hobbyOf(id).label.toLowerCase())),
+  )
 
 /** e.g. '1 h 4 min 09 s' */
 export function formatDuration(ms: number) {

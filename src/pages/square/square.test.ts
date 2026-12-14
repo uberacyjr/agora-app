@@ -43,6 +43,11 @@ describe('hobbies', () => {
   it('reads as a sentence', () => {
     expect(hobbyList(['hiking'])).toBe('hiking')
     expect(hobbyList(['hiking', 'board-games'])).toBe('hiking and board games')
+    expect(hobbyList(['gym', 'hiking'])).toBe('gym and hiking')
+  })
+
+  it('keeps the capitals of brand names', () => {
+    expect(hobbyList(['crossfit', 'hyrox'])).toBe('CrossFit and Hyrox')
   })
 })
 

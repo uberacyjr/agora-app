@@ -1,0 +1,24 @@
+.ticker {
+  flex-shrink: 0;
+  height: 1.75rem;
+  margin: var(--space-2) var(--space-5) 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  line-height: 1.75rem;
+  mask-image: linear-gradient(to right, #000 80%, transparent);
+}
+
+.list {
+  position: relative;
+  display: flex;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.list li::after {
+  content: '·';
+  margin: 0 var(--space-3);
+}

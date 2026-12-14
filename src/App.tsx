@@ -3,6 +3,7 @@ import { SquarePage } from './pages/square/SquarePage'
 import { StyleguidePage } from './pages/styleguide/StyleguidePage'
 import { WelcomePage } from './pages/welcome/WelcomePage'
 import { WorldPage } from './pages/world/WorldPage'
+import { NudgeCard } from './touches/NudgeCard'
 import { ToastContainer } from './ui/ToastContainer'
 import { TopNav } from './ui/TopNav'
 import { useWorld } from './world/store'
@@ -15,6 +16,7 @@ function ProfileLayout() {
     <>
       <TopNav />
       <Outlet />
+      <NudgeCard />
     </>
   )
 }

@@ -1,10 +1,15 @@
+import { ReactionBurst } from '../../touches/ReactionBurst'
+import { sendReaction } from '../../touches/reactions'
+import { REACTIONS } from '../../touches/sentences'
 import { Avatar } from '../../ui/Avatar'
+import { Button } from '../../ui/Button'
 import { Chip } from '../../ui/Chip'
 import { Drawer } from '../../ui/Drawer'
 import { TenureBadge } from '../../ui/TenureBadge'
 import { useWorld } from '../../world/store'
 import { tenure } from '../../world/tenure'
-import type { HobbyId, Person } from '../../world/types'
+import type { HobbyId, Person, ReactionId } from '../../world/types'
+import { ME } from './me'
 import styles from './PersonCard.module.css'
 import { hobbyList, hobbyOf } from './square'
 import { ZoneStatus } from './ZoneStatus'
@@ -30,13 +35,26 @@ export function PersonCard({ person, shared, onClose }: PersonCardProps) {
   return (
     <Drawer open onClose={onClose} title={person.name}>
       <div className={styles.intro}>
-        <Avatar avatar={person.avatar} name={person.name} size="xl" />
+        <span className={styles.avatar}>
+          <Avatar avatar={person.avatar} name={person.name} size="xl" />
+          <ReactionBurst personId={person.id} />
+        </span>
         <p>
           {city.name}, {city.country}
           <br />
           <span className={styles.muted}>{localTime} local time</span>
         </p>
       </div>
+
+      {person.id !== ME && (
+        <div className={styles.reactions}>
+          {(Object.keys(REACTIONS) as ReactionId[]).map((id) => (
+            <Button key={id} variant="secondary" size="sm" onClick={() => sendReaction(person, id)}>
+              <span aria-hidden="true">{REACTIONS[id].emoji}</span> {REACTIONS[id].label}
+            </Button>
+          ))}
+        </div>
+      )}
 
       <section className={styles.section}>
         <h4>Right now</h4>

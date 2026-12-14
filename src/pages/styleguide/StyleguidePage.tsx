@@ -133,6 +133,10 @@ function describe(event: ActivityEvent, people: Person[]) {
       return `${name} started a break in ${zone(event.zone)}`
     case 'mood':
       return `${name} is now ${MOODS.find((m) => m.id === event.mood)!.label.toLowerCase()}`
+    case 'reaction':
+      return event.toMe ? `${name} sent me: ${event.reaction}` : `I sent ${name}: ${event.reaction}`
+    case 'reply':
+      return `${name} ${event.accepted ? 'accepted' : 'postponed'} my coffee invite`
   }
 }
 

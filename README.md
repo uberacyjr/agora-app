@@ -27,6 +27,7 @@ The app is served as the project site under `/agora-app/` (`base` in `vite.confi
 - `src/theme/tokens.css`: design tokens (palette, fonts, type scale, spacing, radii, shadows). Use the CSS variables, not raw hex.
 - `src/ui/`: shared primitives: `Button`, `Card`, `Chip`, `Avatar`, `StatusBubble`, `Drawer`, `ToastContainer` + `toast()`, `TenureBadge`, `TopNav`.
 - `src/pages/<route>/`: one folder per route (`welcome`, `square`, `world`, `styleguide`). Each screen's work stays in its own folder.
+- `src/touches/`: reactions, wellbeing nudges and the activity ticker, shared by the Square and the World Map.
 - `src/world/`: the shared world, below.
 
 Routes: `/welcome`, `/square`, `/world` (and `/styleguide`). Without a stored profile, every route except `/styleguide` redirects to `/welcome`; with one, `/` and `/welcome` go to `/square`.
@@ -65,6 +66,6 @@ A zustand store. Read with a selector, e.g. `useWorld((s) => s.people.filter((p)
 | `paused`, `speed`, `seed` | `setPaused(b)`, `setSpeed(n)`, `reseed(n)` (restarts the world; the same seed replays the same changes) |
 | `me: MyProfile \| null` | `setProfile`, `updateProfile(partial)`, `resetProfile()`; persisted in localStorage (`agora-profile`) |
 
-Activity events (`type`): `joined` (came online from `away`), `moved` (`from` → `zone`), `break` (moved to café or garden), `mood` (new `mood`). Each has `id`, `at` and `personId`.
+Activity events (`type`): `joined` (came online from `away`), `moved` (`from` → `zone`), `break` (moved to café or garden), `mood` (new `mood`), `reaction` (wave, coffee or cheer between `personId` and me; `toMe` tells the direction), `reply` (`accepted` or not, to my coffee invite). The last two are added with `addEvent(details)`. Each has `id`, `at` and `personId`.
 
 At normal speed someone changes zone every 6–18 s, someone changes mood every 15–40 s, and city counts drift every 3 s. The simulation core is pure (`src/world/engine.ts`: `createSim(seed, now)`, `advance(state, ms)`); `startSimulation()` in `main.tsx` ticks it once a second.

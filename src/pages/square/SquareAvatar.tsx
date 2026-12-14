@@ -1,4 +1,5 @@
 import { memo, useState, type TransitionEvent } from 'react'
+import { ReactionBurst } from '../../touches/ReactionBurst'
 import { Avatar } from '../../ui/Avatar'
 import { StatusBubble } from '../../ui/StatusBubble'
 import { tenure } from '../../world/tenure'
@@ -77,6 +78,7 @@ export const SquareAvatar = memo(function SquareAvatar({
         {affinity && <span className={styles.affinity}>♥</span>}
         {isMe && <span className={styles.you}>You</span>}
       </button>
+      <ReactionBurst personId={person.id} />
       {bubble && (
         <div className={styles.bubble} id={`status-${person.id}`}>
           <StatusBubble>

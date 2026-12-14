@@ -78,19 +78,23 @@ export interface City {
   count: number
 }
 
-interface EventBase {
-  id: number
-  /** Simulation time (ms epoch). */
-  at: number
-  personId: string
-}
+export type ReactionId = 'wave' | 'coffee' | 'cheer'
 
-/** joined: came online (left `away`); break: went to a break zone; moved: any other zone change. */
-export type ActivityEvent =
-  | (EventBase & { type: 'joined'; zone: ZoneId })
-  | (EventBase & { type: 'moved'; from: ZoneId; zone: ZoneId })
-  | (EventBase & { type: 'break'; from: ZoneId; zone: ZoneId })
-  | (EventBase & { type: 'mood'; mood: MoodId })
+/**
+ * joined: came online (left `away`); break: went to a break zone; moved: any other zone change;
+ * reaction: between `personId` and me, `toMe` or from me; reply: `personId` answered my coffee invite.
+ */
+export type ActivityDetails = { personId: string } & (
+  | { type: 'joined'; zone: ZoneId }
+  | { type: 'moved'; from: ZoneId; zone: ZoneId }
+  | { type: 'break'; from: ZoneId; zone: ZoneId }
+  | { type: 'mood'; mood: MoodId }
+  | { type: 'reaction'; reaction: ReactionId; toMe: boolean }
+  | { type: 'reply'; accepted: boolean }
+)
+
+/** `at` is simulation time (ms epoch). */
+export type ActivityEvent = { id: number; at: number } & ActivityDetails
 
 export interface MyProfile {
   name: string

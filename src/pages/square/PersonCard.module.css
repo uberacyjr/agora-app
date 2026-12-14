@@ -9,6 +9,18 @@
   margin: 0;
 }
 
+.avatar {
+  position: relative;
+  display: flex;
+}
+
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
 .muted {
   color: var(--color-text-muted);
 }

@@ -1,7 +1,7 @@
 /* The scene takes the height the window leaves it; below 1000px it scrolls
    sideways instead of shrinking, so avatars never touch. */
 .page {
-  --scene-width: max(1000px, min(100vw - 2 * var(--space-6), (100vh - 220px) * 1200 / 660));
+  --scene-width: max(1000px, min(100vw - 2 * var(--space-6), (100vh - 256px) * 1200 / 660));
 
   padding: var(--space-4) 0;
 }

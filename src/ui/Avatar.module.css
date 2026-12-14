@@ -1,0 +1,34 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--marble-white);
+  box-shadow: var(--shadow-sm);
+  line-height: 1;
+}
+
+.sm {
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+}
+
+.md {
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
+}
+
+.lg {
+  width: 64px;
+  height: 64px;
+  font-size: 38px;
+}
+
+.xl {
+  width: 104px;
+  height: 104px;
+  font-size: 64px;
+}

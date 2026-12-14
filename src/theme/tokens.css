@@ -1,0 +1,64 @@
+/* Agora design tokens. Text pairs are checked for WCAG AA (≥ 4.5:1):
+   navy / ink-muted / terracotta / olive / gold-deep on marble, marble-white or marble-shade;
+   marble-white on terracotta, olive or navy; night-text / night-muted / gold on navy-night. */
+:root {
+  /* Palette */
+  --marble: #f7f3ec;
+  --marble-white: #fffdf8;
+  --marble-shade: #efe8dc;
+  --stone: #d9cfbf;
+  --navy: #1f2f4a;
+  --navy-night: #14213a;
+  --ink-muted: #5b6372;
+  --terracotta: #a4462a;
+  --terracotta-soft: #f3ddd2;
+  --olive: #55632a;
+  --olive-soft: #e3e7d3;
+  --gold: #d8b85c;
+  --gold-deep: #7a5c14;
+  --gold-soft: #e9d9a6;
+  --night-text: #f2ede4;
+  --night-muted: #aeb6c6;
+
+  /* Semantic aliases */
+  --color-bg: var(--marble);
+  --color-surface: var(--marble-white);
+  --color-surface-alt: var(--marble-shade);
+  --color-border: var(--stone);
+  --color-text: var(--navy);
+  --color-text-muted: var(--ink-muted);
+  --color-accent: var(--terracotta);
+  --color-focus: var(--gold-deep);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+  --text-3xl: 3.5rem;
+
+  /* Spacing (4px grid) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Soft shadows, tinted navy rather than black */
+  --shadow-sm: 0 1px 2px rgb(31 47 74 / 0.08);
+  --shadow-md: 0 4px 14px rgb(31 47 74 / 0.1);
+  --shadow-lg: 0 12px 32px rgb(31 47 74 / 0.14);
+}

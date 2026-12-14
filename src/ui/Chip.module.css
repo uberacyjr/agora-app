@@ -1,0 +1,28 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--stone);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--navy);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover {
+  background: var(--marble-shade);
+}
+
+.selected,
+.selected:hover {
+  background: var(--olive-soft);
+  border-color: var(--olive);
+  color: var(--olive);
+  font-weight: 600;
+}

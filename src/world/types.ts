@@ -51,6 +51,30 @@ export interface Institution {
   state?: string
   phone?: string
   email?: string
+  /** Written in the sample data; an added institution gets its own from `verifyInstitution` (src/world/verify.ts). */
+  verification?: Verification
+}
+
+/** Checking: no result yet. Labels in VERIFICATION_LABELS (src/world/verify.ts). */
+export type VerificationStatus = 'verified' | 'needs-fixes' | 'unconfirmed' | 'checking'
+
+/** One thing checked about an institution: ok, wrong (found a different value), or unknown (could not tell). */
+export interface VerificationCheck {
+  /** What was checked, e.g. 'existence', 'address', 'phone', 'email'. */
+  what: string
+  result: 'ok' | 'wrong' | 'unknown'
+  /** Why, in one short sentence. */
+  reason: string
+  /** The value the check found, when it differs from the institution's. */
+  found?: string
+}
+
+/** What the verifier says about an institution; the same contract for the simulated and a real verifier. */
+export interface Verification {
+  status: VerificationStatus
+  /** ISO date-time of the check; null while checking. */
+  checkedAt: string | null
+  checks: VerificationCheck[]
 }
 
 /** Hands: time and presence; Skills: what people know how to do; Things: goods to collect. Labels in HELP_KINDS. */

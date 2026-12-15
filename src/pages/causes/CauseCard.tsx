@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Avatar } from '../../ui/Avatar'
+import { VerificationBadge } from '../../ui/VerificationBadge'
 import { HELP_KINDS, HELPED } from '../../world/catalog'
 import { ME, useWorld } from '../../world/store'
 import type { Cause } from '../../world/types'
@@ -36,7 +37,7 @@ export function CauseCard({ cause, to }: { cause: Cause; to: string }) {
         </Link>
       </h3>
       <p className={styles.institution}>
-        {institution.name}
+        {institution.name} <VerificationBadge institution={institution} />
         <span className={styles.muted}>
           {' '}
           · <span aria-hidden="true">{helped.emoji}</span> {helped.label}

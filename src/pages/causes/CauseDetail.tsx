@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Avatar } from '../../ui/Avatar'
 import { Button } from '../../ui/Button'
 import { toast } from '../../ui/toast'
+import { VerificationBadge } from '../../ui/VerificationBadge'
 import { HELP_KINDS, HELPED } from '../../world/catalog'
 import { DEMO } from '../../world/demo'
 import { ME, useWorld } from '../../world/store'
@@ -100,6 +101,7 @@ export function CauseDetail({ cause, shared }: { cause: Cause; shared?: Institut
 
       <section className={styles.institution} aria-labelledby="detail-institution">
         <h3 id="detail-institution">{institution.name}</h3>
+        <VerificationBadge institution={institution} />
         <p className={styles.muted}>
           <span aria-hidden="true">{helped.emoji}</span> Helps {helped.label.toLowerCase()} in {cityName(institution.cityId)}
         </p>

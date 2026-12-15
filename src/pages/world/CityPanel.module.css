@@ -59,10 +59,22 @@
   font-size: var(--text-sm);
 }
 
+.panel:focus-visible {
+  outline: 2px solid var(--gold);
+}
+
+.panel a {
+  color: var(--night-text);
+}
+
+.panel a:hover {
+  color: var(--gold);
+}
+
 .facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
   margin: var(--space-4) 0 0;
+  padding: var(--space-4) 0 0;
+  border-top: 1px solid rgb(174 182 198 / 0.25);
 }
 
 .facts dt {
@@ -77,11 +89,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.facts .count {
-  color: var(--gold);
-}
-
-.people {
+.institutions {
   display: grid;
   gap: var(--space-4);
   margin: var(--space-4) 0 0;
@@ -90,15 +98,37 @@
   list-style: none;
 }
 
+.panel .institution {
+  color: var(--gold);
+  font-weight: 600;
+}
+
 .nobody {
   margin: var(--space-4) 0 0;
   color: var(--night-muted);
 }
 
-.person {
-  display: flex;
-  align-items: center;
+.causes {
+  display: grid;
   gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0 0 0 var(--space-3);
+  border-left: 2px solid rgb(216 184 92 / 0.5);
+  list-style: none;
+}
+
+.causes li {
+  display: grid;
+}
+
+.meta,
+.achieved {
+  color: var(--night-muted);
+  font-size: var(--text-sm);
+}
+
+.achieved {
+  font-style: italic;
 }
 
 /* Phones: along the bottom, so part of the map stays in view. */

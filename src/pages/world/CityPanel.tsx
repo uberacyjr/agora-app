@@ -1,10 +1,12 @@
-import { Avatar } from '../../ui/Avatar'
+import type { Ref } from 'react'
+import { Link } from 'react-router-dom'
 import { useWorld } from '../../world/store'
 import type { City } from '../../world/types'
 import styles from './CityPanel.module.css'
-import { localTime } from './map'
+import { cityGiving, localTime } from './map'
 
 interface CityPanelProps {
+  ref?: Ref<HTMLElement>
   city: City
   /** Defaults to the real time. */
   now?: number
@@ -13,11 +15,20 @@ interface CityPanelProps {
   onClose: () => void
 }
 
-export function CityPanel({ city, now, isMine, side, onClose }: CityPanelProps) {
-  const allPeople = useWorld((s) => s.people)
-  const people = allPeople.filter((p) => p.cityId === city.id)
+const STATE_LABELS = { open: 'Open', full: 'Full', done: 'Done ✦' }
+
+export function CityPanel({ ref, city, now, isMine, side, onClose }: CityPanelProps) {
+  const causes = useWorld((s) => s.causes)
+  const institutions = useWorld((s) => s.institutions)
+  const giving = cityGiving(city.id, causes, institutions)
   return (
-    <aside className={`${styles.panel} ${styles[side]}`} aria-label={`${city.name}, ${city.country}`} data-city-ui>
+    <aside
+      ref={ref}
+      tabIndex={-1}
+      className={`${styles.panel} ${styles[side]}`}
+      aria-label={`${city.name}, ${city.country}`}
+      data-city-ui
+    >
       <button type="button" className={styles.close} aria-label="Close" onClick={onClose}>
         ×
       </button>
@@ -26,27 +37,44 @@ export function CityPanel({ city, now, isMine, side, onClose }: CityPanelProps) 
         {city.country}
         {isMine && <span className={styles.mine}>Your city</span>}
       </p>
+      {giving.needing + giving.done === 0 && (
+        <p className={styles.nobody}>
+          No causes here yet. <Link to="/square">Propose one in the Square</Link>
+        </p>
+      )}
+      {giving.institutions.length > 0 && (
+        <ul className={styles.institutions}>
+          {giving.institutions.map(({ institution, causes }) => (
+            <li key={institution.id}>
+              <Link className={styles.institution} to={`/institutions?institution=${institution.id}`}>
+                {institution.name}
+              </Link>
+              {causes.length > 0 && (
+                <ul className={styles.causes}>
+                  {causes.map((cause) => (
+                    <li key={cause.id}>
+                      <Link to={`/square?cause=${cause.id}`}>{cause.title}</Link>
+                      <span className={styles.meta}>
+                        {STATE_LABELS[cause.state]} ·{' '}
+                        {cause.state === 'done'
+                          ? `${cause.supporters.length} supported it`
+                          : `${cause.supporters.length} of ${cause.needed} support it`}
+                      </span>
+                      {cause.achieved && <span className={styles.achieved}>{cause.achieved}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
       <dl className={styles.facts}>
         <div>
           <dt>Local time</dt>
           <dd>{localTime(city.timezone, now)}</dd>
         </div>
-        <div>
-          <dt>Working now</dt>
-          <dd className={styles.count}>{city.count.toLocaleString('en')}</dd>
-        </div>
       </dl>
-      {people.length === 0 && <p className={styles.nobody}>No coworkers here yet.</p>}
-      {people.length > 0 && (
-        <ul className={styles.people}>
-          {people.map((p) => (
-            <li key={p.id} className={styles.person}>
-              <Avatar avatar={p.avatar} name={p.name} />
-              <strong>{p.name}</strong>
-            </li>
-          ))}
-        </ul>
-      )}
     </aside>
   )
 }

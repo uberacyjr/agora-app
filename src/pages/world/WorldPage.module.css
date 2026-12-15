@@ -39,6 +39,111 @@
   }
 }
 
+.header {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(var(--text-lg), 2.4vw, var(--text-2xl));
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+}
+
+.totals div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.totals dt {
+  color: var(--night-muted);
+  font-size: var(--text-sm);
+}
+
+.totals dd {
+  margin: 0;
+  color: var(--gold);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.1;
+}
+
+.sample {
+  margin: 0;
+  color: var(--night-muted);
+  font-size: var(--text-xs);
+  font-style: italic;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  padding: 0;
+  color: var(--night-muted);
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.key {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.keyNeeds {
+  border: 2px solid var(--gold);
+}
+
+.keyDone {
+  color: #fff3cf;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.keyInstitution {
+  background: radial-gradient(closest-side, #fff3cf 35%, rgb(216 184 92 / 0.6) 60%, transparent);
+}
+
+.keyQuiet {
+  background: radial-gradient(closest-side, rgb(255 243 207 / 0.5) 25%, transparent 45%);
+}
+
+.remote {
+  margin: 0;
+  color: var(--night-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.remote a {
+  color: var(--night-text);
+}
+
+.remote a:hover {
+  color: var(--gold);
+}
+
 .frame {
   flex: 1;
   min-height: 0;
@@ -113,6 +218,46 @@
   transition:
     transform 2s ease-out,
     opacity 2s ease-out;
+}
+
+/* Cities with no institution or cause: a faint background. */
+.quiet .light {
+  transform: scale(0.3);
+  opacity: 0.45;
+}
+
+.marked {
+  z-index: 1;
+}
+
+.marked .light {
+  transform: scale(0.75);
+}
+
+/* Causes that need help: a ring, so it reads without colour. */
+.needs::before {
+  content: '';
+  position: absolute;
+  inset: -0.25cqw;
+  border: 0.2cqw solid var(--gold);
+  border-radius: 50%;
+}
+
+/* Causes done: a star instead of the round core. */
+.done .light::after {
+  display: none;
+}
+
+.star {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--core);
+  font-size: 1.5cqw;
+  line-height: 1;
+  text-shadow: 0 0 0.6cqw rgb(var(--glow));
+  pointer-events: none;
 }
 
 .light::after {

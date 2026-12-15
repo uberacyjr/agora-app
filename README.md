@@ -20,7 +20,7 @@ npm test           # unit tests (mock data, simulation, causes, saving)
 
 ### Demo mode
 
-Add `?demo` to any address to record a video where every take is the same: https://uberacyjr.github.io/agora-app/?demo (or http://localhost:5173/agora-app/?demo). It uses a fixed seed and hour and runs at 5x, so the same coworkers support the same causes at the same moments, and the World Map's counter climbs the same way. Without a profile you go through onboarding first, and the world starts over when you enter. To record another take, reload the page; to include onboarding again, press "Start over". Keep the tab in front: browsers slow down the timers of hidden tabs. The settings are in `src/touches/demo.ts`.
+Add `?demo` to any address to record a video where every take is the same: https://uberacyjr.github.io/agora-app/?demo (or http://localhost:5173/agora-app/?demo). It uses a fixed seed and hour and runs at 5x, so the same coworkers support the same causes at the same moments. Without a profile you go through onboarding first, and the world starts over when you enter. To record another take, reload the page; to include onboarding again, press "Start over". Keep the tab in front: browsers slow down the timers of hidden tabs. The settings are in `src/touches/demo.ts`.
 
 ### Deploy to GitHub Pages
 
@@ -73,6 +73,12 @@ Simulated coworkers now and then support an open cause, which shows in the recen
 ### Sample data
 
 `src/world/data/giving.ts`: 8 institutions in 8 cities on 5 continents, helping each of the six groups, and 14 causes: 8 open, 2 full and 4 done, 2 of them remote, of all three kinds. Cause dates are counted from the day the world starts, so open causes are always ahead and done ones behind.
+
+## The World Map
+
+`/world` shows where the company gives back. Cities with an institution or a cause stand out; the rest stay a faint background. A ring means causes there need help (open or full), a star means causes done there, and a city can show both; the legend explains them. Choosing a city (click, tap, or Tab and Enter) opens its institutions and their causes there, each with its state and how many support it (and what a done one achieved), then the local time. A cause links to `/square?cause=<id>`, an institution to `/institutions?institution=<id>`; a city with no causes links to the Square to propose one. Remote causes are linked above the map. The map only shows and links: it does not support or propose anything.
+
+The totals at the top (causes done, people who supported a cause, institutions helped and cities reached) are labelled as sample figures: they come from the sample data plus what you do in your browser. A person counts once however many causes they supported, and a full cause is still in progress, not done (`givingTotals` in `src/pages/world/map.ts`). Cities that are close together are nudged apart on the map so no mark hides another.
 
 ## What is saved in the browser
 

@@ -95,6 +95,23 @@ describe('propose form checks', () => {
     expect(problemsWith({ ...draft, newName: 'Corner Library', newHelps: 'children', newCityId: 'lima' }, TODAY)).toEqual({})
   })
 
+  it('fills in a new institution with a fictional contact when a new one is chosen', () => {
+    const draft = exampleDraft(TODAY, { id: NEW_INSTITUTION, cityId: 'lima' })
+    expect(problemsWith(draft, TODAY)).toEqual({})
+    expect([draft.newAddress, draft.newState, draft.newPhone].every(Boolean)).toBe(true)
+    expect(draft.newEmail).toMatch(/@[\w.-]+\.example\.org$/)
+  })
+
+  it('checks a new institution’s contact only where it is filled in', () => {
+    const draft = { ...example, institutionId: NEW_INSTITUTION, newName: 'Corner Library', newHelps: 'children', newCityId: 'lima' } as const
+    expect(problemsWith(draft, TODAY)).toEqual({})
+    expect(problemsWith({ ...draft, newPhone: '+51 (1) 000-0109', newEmail: ' hello@corner.example.org ' }, TODAY)).toEqual({})
+    for (const newPhone of ['call me', '+51 000 000 1O9', '555#0101'])
+      expect(Object.keys(problemsWith({ ...draft, newPhone }, TODAY)), newPhone).toEqual(['newPhone'])
+    for (const newEmail of ['hello', 'hello@corner', 'a b@corner.org', '@corner.org'])
+      expect(Object.keys(problemsWith({ ...draft, newEmail }, TODAY)), newEmail).toEqual(['newEmail'])
+  })
+
   it('does not accept a past date, but accepts today', () => {
     expect(problemsWith({ ...example, date: '2026-12-13' }, TODAY).date).toBeTruthy()
     expect(problemsWith({ ...example, date: TODAY }, TODAY).date).toBeUndefined()

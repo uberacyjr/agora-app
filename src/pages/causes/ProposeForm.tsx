@@ -72,7 +72,15 @@ export function ProposeForm({ institutionId = '', onProposed }: { institutionId?
         needed: Number(draft.needed),
       },
       draft.institutionId === NEW_INSTITUTION
-        ? { name: draft.newName.trim(), helps: draft.newHelps as HelpedId, cityId: draft.newCityId }
+        ? {
+            name: draft.newName.trim(),
+            helps: draft.newHelps as HelpedId,
+            cityId: draft.newCityId,
+            address: draft.newAddress.trim() || undefined,
+            state: draft.newState.trim() || undefined,
+            phone: draft.newPhone.trim() || undefined,
+            email: draft.newEmail.trim() || undefined,
+          }
         : draft.institutionId,
     )
     supportCause(id)
@@ -88,7 +96,16 @@ export function ProposeForm({ institutionId = '', onProposed }: { institutionId?
         <p className={styles.sample}>
           The institutions are samples, and what you propose is visible only in your browser.
         </p>
-        <Button variant="secondary" size="sm" onClick={() => setDraft(exampleDraft(todayDate, institutions.find((i) => i.id === draft.institutionId)))}>
+        <Button variant="secondary" size="sm" onClick={() =>
+            setDraft(
+              exampleDraft(
+                todayDate,
+                draft.institutionId === NEW_INSTITUTION
+                  ? { id: NEW_INSTITUTION, cityId: 'lima' }
+                  : institutions.find((i) => i.id === draft.institutionId),
+              ),
+            )
+          }>
           <span aria-hidden="true">✍️</span> Fill in an example
         </Button>
       </div>
@@ -136,6 +153,26 @@ export function ProposeForm({ institutionId = '', onProposed }: { institutionId?
               <option value="">Choose a city on the map…</option>
               <CityOptions cities={cities} />
             </select>,
+          )}
+          {field(
+            'newAddress',
+            'Address (optional)',
+            <input className={styles.input} {...a11y('newAddress')} autoComplete="off" value={draft.newAddress} onChange={(e) => set({ newAddress: e.target.value })} />,
+          )}
+          {field(
+            'newState',
+            'State / region (optional)',
+            <input className={styles.input} {...a11y('newState')} autoComplete="off" value={draft.newState} onChange={(e) => set({ newState: e.target.value })} />,
+          )}
+          {field(
+            'newPhone',
+            'Phone (optional)',
+            <input type="tel" className={styles.input} {...a11y('newPhone')} autoComplete="off" value={draft.newPhone} onChange={(e) => set({ newPhone: e.target.value })} />,
+          )}
+          {field(
+            'newEmail',
+            'Email (optional)',
+            <input type="email" className={styles.input} {...a11y('newEmail')} autoComplete="off" value={draft.newEmail} onChange={(e) => set({ newEmail: e.target.value })} />,
           )}
         </fieldset>
       )}

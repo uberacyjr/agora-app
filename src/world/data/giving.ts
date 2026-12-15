@@ -31,8 +31,24 @@ const INSTITUTION_ROWS: InstitutionRow[] = [
     'When the rains stop building work, families lose their income overnight. The pantry keeps 300 of them fed until work starts again.'],
 ]
 
+type Contact = Required<Pick<Institution, 'address' | 'state' | 'phone' | 'email'>>
+
+// Sample contacts, all fictional so nobody reaches a real stranger: invented streets, emails on the reserved
+// example.org domain, and phones that cannot ring anyone. Canada uses the fictional 555-01xx range; elsewhere the
+// country code is followed by a subscriber number of zeros ending in 1xx, which no numbering plan assigns.
+const CONTACTS: Record<string, Contact> = {
+  'farolim': { address: 'Rua do Farol Pequeno 12', state: 'Lisbon District', phone: '+351 000 000 101', email: 'hello@farolim.example.org' },
+  'silverbirch': { address: 'Björkallén 7', state: 'Stockholm County', phone: '+46 000 000 102', email: 'hello@silverbirch.example.org' },
+  'open-ramp': { address: '14 Fundi Lane', state: 'Nairobi County', phone: '+254 000 000 103', email: 'hello@open-ramp.example.org' },
+  'kymata': { address: 'Odos Kymaton 23', state: 'Attica', phone: '+30 000 000 104', email: 'hello@kymata.example.org' },
+  'night-kettle': { address: '88 Lantern Row', state: 'Ontario', phone: '+1 416-555-0105', email: 'hello@night-kettle.example.org' },
+  'olla-vecina': { address: 'Calle de la Olla 45', state: 'Bogotá, Capital District', phone: '+57 000 000 106', email: 'hello@olla-vecina.example.org' },
+  'bamboo-ladder': { address: '9 Kawayan Street', state: 'Metro Manila', phone: '+63 000 000 107', email: 'hello@bamboo-ladder.example.org' },
+  'saffron-pantry': { address: '31 Kesar Galli', state: 'Maharashtra', phone: '+91 000 000 108', email: 'hello@saffron-pantry.example.org' },
+}
+
 export const INSTITUTIONS: Institution[] = INSTITUTION_ROWS.map(([id, name, helps, cityId, does, story]) => ({
-  id, name, helps, cityId, does, story,
+  id, name, helps, cityId, does, story, ...CONTACTS[id],
 }))
 
 type CauseRow = [

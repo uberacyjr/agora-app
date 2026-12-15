@@ -27,6 +27,16 @@ describe('mock world', () => {
     expect(new Set(CITIES.map((c) => c.continent)).size).toBe(7)
   })
 
+  it('gives every sample institution a full contact that reaches nobody', () => {
+    for (const i of INSTITUTIONS) {
+      expect([i.address, i.state, i.phone, i.email].every(Boolean), i.name).toBe(true)
+      expect(i.email, i.name).toMatch(/^[^\s@]+@([\w-]+\.)*example\.org$/)
+      const country = CITIES.find((c) => c.id === i.cityId)!.country
+      // US and Canada: the fictional 555-01xx range; elsewhere a subscriber number of zeros.
+      expect(i.phone, i.name).toMatch(['Canada', 'United States'].includes(country) ? /^\+1 \d{3}-555-01\d\d$/ : /^\+\d+ 000 000 \d{3}$/)
+    }
+  })
+
   it('has eight institutions in six cities or more, on four continents or more, helping every kind of vulnerable people', () => {
     expect(INSTITUTIONS.length).toBe(8)
     expect(new Set(INSTITUTIONS.map((i) => i.id)).size).toBe(8)
@@ -222,6 +232,29 @@ describe('store', () => {
     expect(world().me).toBeNull()
     expect(world().institutions.length).toBe(8)
     expect(cause(useWorld, 'c2').supporters).not.toContain(ME)
+  })
+
+  it('keeps a new institution’s contact after a reload', async () => {
+    let useWorld = await reload()
+    const contact = { address: 'Jirón de los Cuentos 5', state: 'Lima Province', phone: '+51 000 000 109', email: 'hello@corner-library.example.org' }
+    useWorld.getState().proposeCause(mine, { name: 'Corner Library', helps: 'children', cityId: 'lima', ...contact })
+    useWorld = await reload()
+    expect(useWorld.getState().institutions.find((i) => i.name === 'Corner Library')).toMatchObject(contact)
+  })
+
+  it('replays a state saved before institutions had contacts', async () => {
+    const old = { ...causes[0], id: 'my-cause-1', institutionId: 'my-institution-1', proposedBy: ME, supporters: [ME] }
+    const actions = [
+      { type: 'propose', cause: old, institution: { id: 'my-institution-1', name: 'Corner Library', helps: 'children', cityId: 'lima', does: '', story: '' } },
+      { type: 'support', causeId: 'c2' },
+    ]
+    items.set('agora-profile', JSON.stringify({ state: { me: profile, actions }, version: 2 }))
+    const useWorld = await reload()
+    expect(useWorld.getState().me).toEqual(profile)
+    expect(useWorld.getState().actions).toEqual(actions)
+    expect(useWorld.getState().institutions.find((i) => i.id === 'my-institution-1')).toEqual(actions[0].institution)
+    expect(cause(useWorld, 'my-cause-1').institutionId).toBe('my-institution-1')
+    expect(cause(useWorld, 'c2').supporters).toContain(ME)
   })
 
   it.each([0, 1])('opens a profile saved at version %i without onboarding', async (version) => {

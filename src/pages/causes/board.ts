@@ -35,6 +35,11 @@ export interface CauseDraft {
   newName: string
   newHelps: HelpedId | ''
   newCityId: string
+  /** The new institution's contact; each one optional. */
+  newAddress: string
+  newState: string
+  newPhone: string
+  newEmail: string
   title: string
   description: string
   kind: HelpKind | ''
@@ -53,6 +58,10 @@ export const EMPTY_DRAFT: CauseDraft = {
   newName: '',
   newHelps: '',
   newCityId: '',
+  newAddress: '',
+  newState: '',
+  newPhone: '',
+  newEmail: '',
   title: '',
   description: '',
   kind: '',
@@ -67,13 +76,25 @@ export function today(now = new Date()) {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
-/** A filled-in draft, two weeks from `todayDate`, for `institution` in its city (by default the homework club in Lisbon). */
+/**
+ * A filled-in draft, two weeks from `todayDate`, for `institution` in its city (by default the homework club in Lisbon).
+ * For NEW_INSTITUTION it fills in a new one too, with a fictional contact (example.org, a phone that rings nobody).
+ */
 export function exampleDraft(todayDate: string, institution: Pick<Institution, 'id' | 'cityId'> = { id: 'farolim', cityId: 'lisbon' }): CauseDraft {
   const date = new Date(`${todayDate}T12:00:00Z`)
   date.setUTCDate(date.getUTCDate() + 14)
   return {
     ...EMPTY_DRAFT,
     institutionId: institution.id,
+    ...(institution.id === NEW_INSTITUTION && {
+      newName: 'Corner Library',
+      newHelps: 'children',
+      newCityId: institution.cityId,
+      newAddress: 'Jirón de los Cuentos 5',
+      newState: 'Lima Province',
+      newPhone: '+51 000 000 109',
+      newEmail: 'hello@corner-library.example.org',
+    }),
     title: 'A Saturday of helping hands',
     description:
       'Four people to spend a Saturday morning wherever the institution needs them most: sorting donations, cooking, painting or simply keeping people company.',
@@ -92,6 +113,10 @@ export function problemsWith(draft: CauseDraft, todayDate: string): Partial<Reco
     if (!draft.newName.trim()) problems.newName = 'Write the institution’s name.'
     if (!draft.newHelps) problems.newHelps = 'Choose who it helps.'
     if (!draft.newCityId) problems.newCityId = 'Choose its city.'
+    if (draft.newPhone.trim() && !/^[\d\s+\-()]+$/.test(draft.newPhone.trim()))
+      problems.newPhone = 'Use only digits, spaces, +, -, ( and ).'
+    if (draft.newEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.newEmail.trim()))
+      problems.newEmail = 'Write an email like name@example.org.'
   }
   if (!draft.title.trim()) problems.title = 'Give the cause a short title.'
   if (!draft.description.trim()) problems.description = 'Say what is needed.'

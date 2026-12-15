@@ -45,6 +45,12 @@ export interface Institution {
   cityId: string
   /** A short story; empty for one proposed by name only. */
   story: string
+  /** The contact, every part optional; city and country come from `cityId`. The street line. */
+  address?: string
+  /** Shown as "State / region"; free text, as the city catalogue has none. */
+  state?: string
+  phone?: string
+  email?: string
 }
 
 /** Hands: time and presence; Skills: what people know how to do; Things: goods to collect. Labels in HELP_KINDS. */

@@ -120,6 +120,55 @@ function InstitutionDetail({ institution }: { institution: Institution }) {
         <p className={styles.notice}>A coworker added this institution by name; its story is still to be told.</p>
       )}
 
+      <section className={styles.section} aria-labelledby="contact">
+        <h2 id="contact">Contact</h2>
+        {institution.address || institution.state || institution.phone || institution.email ? (
+          <>
+            <p className={styles.samples}>
+              {institution.does
+                ? 'A sample contact: it is invented and reaches nobody.'
+                : 'A sample contact, as a coworker gave it; it stays in this browser.'}
+            </p>
+            <dl className={styles.contact}>
+              {institution.address && (
+                <>
+                  <dt>Address</dt>
+                  <dd>{institution.address}</dd>
+                </>
+              )}
+              <dt>City</dt>
+              <dd>{city.name}</dd>
+              {institution.state && (
+                <>
+                  <dt>State / region</dt>
+                  <dd>{institution.state}</dd>
+                </>
+              )}
+              <dt>Country</dt>
+              <dd>{city.country}</dd>
+              {institution.phone && (
+                <>
+                  <dt>Phone</dt>
+                  <dd>
+                    <a href={`tel:${institution.phone.replace(/[^\d+]/g, '')}`}>{institution.phone}</a>
+                  </dd>
+                </>
+              )}
+              {institution.email && (
+                <>
+                  <dt>Email</dt>
+                  <dd>
+                    <a href={`mailto:${institution.email}`}>{institution.email}</a>
+                  </dd>
+                </>
+              )}
+            </dl>
+          </>
+        ) : (
+          <p className={styles.empty}>No contact details yet.</p>
+        )}
+      </section>
+
       <Link to={linkTo('/causes', 'propose', institution.id)} className={styles.propose}>
         Propose a cause for this institution
       </Link>

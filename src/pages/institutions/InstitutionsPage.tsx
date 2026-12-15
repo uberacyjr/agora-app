@@ -9,6 +9,7 @@ import { HELPED } from '../../world/catalog'
 import { INSTITUTIONS } from '../../world/data/giving'
 import { ME, useWorld } from '../../world/store'
 import type { HelpedId, Institution } from '../../world/types'
+import type { Where } from '../causes/board'
 import { AddInstitutionForm } from './AddInstitutionForm'
 import { institutionCauses, institutionList } from './institutions'
 import styles from './InstitutionsPage.module.css'
@@ -67,15 +68,14 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
   const cities = useWorld((s) => s.cities)
   const me = useWorld((s) => s.me)!
   const [helps, setHelps] = useState<HelpedId | null>(null)
-  const [everywhere, setEverywhere] = useState(false)
-  const [inMyCity, setInMyCity] = useState(false)
+  const [where, setWhere] = useState<Exclude<Where, 'remote'>>('country')
   const linkTo = useLinkTo()
   const myCityEntry = cities.find((c) => c.id === me.cityId)!
   const myCountry = myCityEntry.country
   const myCity = myCityEntry.name
-  const list = institutionList(institutions, causes, helps, everywhere ? null : myCountry, inMyCity ? me.cityId : null)
+  const list = institutionList(institutions, causes, helps, where, me.cityId)
   /** Where the list is looking, for the empty message. */
-  const where = inMyCity ? myCity : everywhere ? 'the world' : myCountry
+  const place = { city: myCity, country: myCountry, everywhere: 'the world' }[where]
 
   return (
     <main className={styles.page}>
@@ -94,9 +94,10 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
           That institution could not be found, so here is the list.
         </p>
       )}
-      <div className={styles.filters} role="group" aria-label="Country">
-        <Chip label={`My country (${myCountry})`} selected={!everywhere} onClick={() => setEverywhere(false)} />
-        <Chip label="Everywhere" selected={everywhere} onClick={() => setEverywhere(true)} />
+      <div className={styles.filters} role="group" aria-label="Where">
+        <Chip label={`In ${myCity}`} selected={where === 'city'} onClick={() => setWhere('city')} />
+        <Chip label={`In ${myCountry}`} selected={where === 'country'} onClick={() => setWhere('country')} />
+        <Chip label="Everywhere" selected={where === 'everywhere'} onClick={() => setWhere('everywhere')} />
       </div>
       <div className={styles.filters} role="group" aria-label="Who they help">
         <Chip label="Everyone" selected={helps === null} onClick={() => setHelps(null)} />
@@ -104,25 +105,21 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
           <Chip key={h.id} label={h.label} emoji={h.emoji} selected={helps === h.id} onClick={() => setHelps(h.id)} />
         ))}
       </div>
-      <div className={styles.filters} role="group" aria-label="Place">
-        <Chip label="Anywhere" selected={!inMyCity} onClick={() => setInMyCity(false)} />
-        <Chip label={`In ${myCity}`} selected={inMyCity} onClick={() => setInMyCity(true)} />
-      </div>
       {list.length === 0 && (
         <div className={styles.none}>
           <p>
             <span aria-hidden="true">🌱 </span>
-            {helps ? `No institution in ${where} helps them yet.` : `No institution in ${where} is here yet.`} You
+            {helps ? `No institution in ${place} helps them yet.` : `No institution in ${place} is here yet.`} You
             can help anywhere in the world, or add one by proposing a cause.
           </p>
           <div className={styles.noneActions}>
-            {inMyCity ? (
-              <Button variant="secondary" onClick={() => setInMyCity(false)}>
-                Show institutions anywhere
+            {where === 'city' ? (
+              <Button variant="secondary" onClick={() => setWhere('country')}>
+                See all of {myCountry}
               </Button>
             ) : (
-              !everywhere && (
-                <Button variant="secondary" onClick={() => setEverywhere(true)}>
+              where === 'country' && (
+                <Button variant="secondary" onClick={() => setWhere('everywhere')}>
                   See everywhere
                 </Button>
               )

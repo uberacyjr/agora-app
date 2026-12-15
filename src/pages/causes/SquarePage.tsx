@@ -10,7 +10,7 @@ import { COMPANY_NAME } from '../../world/company'
 import { DEMO } from '../../world/demo'
 import { useWorld } from '../../world/store'
 import type { HelpedId } from '../../world/types'
-import { filterCauses, NO_FILTERS, orderBoard, type Filters, type Place } from './board'
+import { filterCauses, NO_FILTERS, orderBoard, type Filters, type Where } from './board'
 import { CauseCard } from './CauseCard'
 import { CauseDetail } from './CauseDetail'
 import { ProposeForm } from './ProposeForm'
@@ -50,16 +50,17 @@ export function SquarePage() {
   const go = (changes: Record<string, string | null>) => setParams(search(changes))
   const closeAll = () => go({ cause: null, propose: null, shared: null })
 
-  const filtered = filters.kind !== NO_FILTERS.kind || filters.helps !== NO_FILTERS.helps || filters.place !== NO_FILTERS.place
+  const filtered = filters.kind !== NO_FILTERS.kind || filters.helps !== NO_FILTERS.helps
   const { open, apart } = orderBoard(filterCauses(causes, filters, institutions, me.cityId))
   const { name: myCity, country: myCountry } = cities.find((c) => c.id === me.cityId)!
   // Remote causes do not count: they are shown everywhere.
   const nothingInMyCountry =
-    filters.scope === 'country' &&
+    filters.where === 'country' &&
     !filterCauses(causes, NO_FILTERS, institutions, me.cityId).some((c) => c.cityId !== null && c.state === 'open')
-  const places: [Place, string][] = [
-    ['anywhere', 'Anywhere'],
-    ['mine', `In ${myCity}`],
+  const places: [Where, string][] = [
+    ['city', `In ${myCity}`],
+    ['country', `In ${myCountry}`],
+    ['everywhere', 'Everywhere'],
     ['remote', 'Remote'],
   ]
 
@@ -101,13 +102,10 @@ export function SquarePage() {
       <Ticker />
 
       <section className={styles.filters} aria-label="Filter causes">
-        <div role="group" aria-label="Country" className={styles.chips}>
-          <Chip
-            label={`My country (${myCountry})`}
-            selected={filters.scope === 'country'}
-            onClick={() => setFilters({ ...filters, scope: 'country' })}
-          />
-          <Chip label="Everywhere" selected={filters.scope === 'everywhere'} onClick={() => setFilters({ ...filters, scope: 'everywhere' })} />
+        <div role="group" aria-label="Where" className={styles.chips}>
+          {places.map(([where, label]) => (
+            <Chip key={where} label={label} selected={filters.where === where} onClick={() => setFilters({ ...filters, where })} />
+          ))}
         </div>
         <div role="group" aria-label="Kind of help" className={styles.chips}>
           <Chip label="Any help" selected={filters.kind === 'all'} onClick={() => setFilters({ ...filters, kind: 'all' })} />
@@ -119,11 +117,6 @@ export function SquarePage() {
               selected={filters.kind === k.id}
               onClick={() => setFilters({ ...filters, kind: k.id })}
             />
-          ))}
-        </div>
-        <div role="group" aria-label="Place" className={styles.chips}>
-          {places.map(([place, label]) => (
-            <Chip key={place} label={label} selected={filters.place === place} onClick={() => setFilters({ ...filters, place })} />
           ))}
         </div>
         <label className={styles.helps}>
@@ -155,7 +148,7 @@ export function SquarePage() {
                 here.
               </p>
               <div className={styles.emptyActions}>
-                <Button variant="secondary" onClick={() => setFilters({ ...filters, scope: 'everywhere' })}>
+                <Button variant="secondary" onClick={() => setFilters({ ...filters, where: 'everywhere' })}>
                   See everywhere
                 </Button>
                 <Button variant="secondary" onClick={() => navigate(`/world${DEMO ? '?demo' : ''}`)}>
@@ -172,15 +165,23 @@ export function SquarePage() {
           <div className={styles.empty}>
             <p>
               <span aria-hidden="true">🌱 </span>
-              {filtered
+              {filtered || filters.where !== 'everywhere'
                 ? 'No open cause matches these filters right now.'
                 : 'Every cause has the people it needs right now.'}{' '}
               Maybe you know an institution that could use a hand?
             </p>
             <div className={styles.emptyActions}>
               {filtered && (
-                <Button variant="secondary" onClick={() => setFilters({ ...NO_FILTERS, scope: filters.scope })}>
+                <Button variant="secondary" onClick={() => setFilters({ ...NO_FILTERS, where: filters.where })}>
                   Clear the filters
+                </Button>
+              )}
+              {filters.where !== 'everywhere' && (
+                <Button
+                  variant="secondary"
+                  onClick={() => setFilters({ ...filters, where: filters.where === 'city' ? 'country' : 'everywhere' })}
+                >
+                  {filters.where === 'city' ? `See all of ${myCountry}` : 'See everywhere'}
                 </Button>
               )}
               <Button onClick={() => go({ cause: null, propose: '' })}>Propose a cause</Button>

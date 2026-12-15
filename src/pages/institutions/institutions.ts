@@ -5,13 +5,20 @@ import type { Cause, HelpedId, Institution } from '../../world/types'
 export const isOpen = (cause: Cause) => cause.state !== 'done'
 
 /**
- * Institutions helping `helps` (all when null) in `country` (everywhere when null), those with open causes first, each
- * with its open count.
+ * Institutions helping `helps` (all when null) in `country` (everywhere when null) and in city `cityId` (anywhere when
+ * null), those with open causes first, each with its open count.
  */
-export function institutionList(institutions: Institution[], causes: Cause[], helps: HelpedId | null, country: string | null = null) {
+export function institutionList(
+  institutions: Institution[],
+  causes: Cause[],
+  helps: HelpedId | null,
+  country: string | null = null,
+  cityId: string | null = null,
+) {
   return institutions
     .filter((i) => helps === null || i.helps === helps)
     .filter((i) => country === null || CITIES.find((c) => c.id === i.cityId)?.country === country)
+    .filter((i) => cityId === null || i.cityId === cityId)
     .map((institution) => ({
       institution,
       open: causes.filter((c) => c.institutionId === institution.id && isOpen(c)).length,

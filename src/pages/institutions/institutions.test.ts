@@ -43,6 +43,25 @@ describe('institution list', () => {
     const mine = institutionList(sim.institutions, sim.causes, 'homeless', 'Portugal').find((e) => e.institution.id === 'my-institution-1')
     expect(mine?.open).toBe(1)
   })
+
+  it('filters by city, together with who they help', () => {
+    const inLisbon = institutionList(INSTITUTIONS, causes, null, null, 'lisbon').map((e) => e.institution)
+    expect(inLisbon.length).toBeGreaterThan(0)
+    expect(inLisbon.length).toBeLessThan(INSTITUTIONS.length)
+    expect(inLisbon.every((i) => i.cityId === 'lisbon')).toBe(true)
+    expect(institutionList(INSTITUTIONS, causes, 'hungry', null, 'lisbon')).toEqual(
+      institutionList(INSTITUTIONS, causes, 'hungry').filter((e) => e.institution.cityId === 'lisbon'),
+    )
+    expect(institutionList(INSTITUTIONS, causes, null, null, 'nowhere')).toEqual([])
+  })
+
+  it('includes an institution I add in my city under my city', () => {
+    const sim = apply(createSim(1, NOW), {
+      type: 'add-institution',
+      institution: { id: 'my-institution-1', name: 'Corner Shelter', helps: 'homeless', cityId: 'lisbon', does: '', story: '' },
+    })
+    expect(institutionList(sim.institutions, sim.causes, null, null, 'lisbon').map((e) => e.institution.id)).toContain('my-institution-1')
+  })
 })
 
 describe('an institution’s causes', () => {

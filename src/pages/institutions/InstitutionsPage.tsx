@@ -68,9 +68,14 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
   const me = useWorld((s) => s.me)!
   const [helps, setHelps] = useState<HelpedId | null>(null)
   const [everywhere, setEverywhere] = useState(false)
+  const [inMyCity, setInMyCity] = useState(false)
   const linkTo = useLinkTo()
-  const myCountry = cities.find((c) => c.id === me.cityId)!.country
-  const list = institutionList(institutions, causes, helps, everywhere ? null : myCountry)
+  const myCityEntry = cities.find((c) => c.id === me.cityId)!
+  const myCountry = myCityEntry.country
+  const myCity = myCityEntry.name
+  const list = institutionList(institutions, causes, helps, everywhere ? null : myCountry, inMyCity ? me.cityId : null)
+  /** Where the list is looking, for the empty message. */
+  const where = inMyCity ? myCity : everywhere ? 'the world' : myCountry
 
   return (
     <main className={styles.page}>
@@ -99,17 +104,29 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
           <Chip key={h.id} label={h.label} emoji={h.emoji} selected={helps === h.id} onClick={() => setHelps(h.id)} />
         ))}
       </div>
+      <div className={styles.filters} role="group" aria-label="Place">
+        <Chip label="Anywhere" selected={!inMyCity} onClick={() => setInMyCity(false)} />
+        <Chip label={`In ${myCity}`} selected={inMyCity} onClick={() => setInMyCity(true)} />
+      </div>
       {list.length === 0 && (
         <div className={styles.none}>
           <p>
             <span aria-hidden="true">🌱 </span>
-            {helps ? `No institution in ${myCountry} helps them yet.` : `No institution in ${myCountry} is here yet.`} You
+            {helps ? `No institution in ${where} helps them yet.` : `No institution in ${where} is here yet.`} You
             can help anywhere in the world, or add one by proposing a cause.
           </p>
           <div className={styles.noneActions}>
-            <Button variant="secondary" onClick={() => setEverywhere(true)}>
-              See everywhere
-            </Button>
+            {inMyCity ? (
+              <Button variant="secondary" onClick={() => setInMyCity(false)}>
+                Show institutions anywhere
+              </Button>
+            ) : (
+              !everywhere && (
+                <Button variant="secondary" onClick={() => setEverywhere(true)}>
+                  See everywhere
+                </Button>
+              )
+            )}
             <Link to={linkTo('/world')} className={styles.back}>
               Open the World Map
             </Link>

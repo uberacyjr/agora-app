@@ -65,9 +65,12 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
   const institutions = useWorld((s) => s.institutions)
   const causes = useWorld((s) => s.causes)
   const cities = useWorld((s) => s.cities)
+  const me = useWorld((s) => s.me)!
   const [helps, setHelps] = useState<HelpedId | null>(null)
+  const [inMyCity, setInMyCity] = useState(false)
   const linkTo = useLinkTo()
-  const list = institutionList(institutions, causes, helps)
+  const list = institutionList(institutions, causes, helps, inMyCity ? me.cityId : null)
+  const myCity = cities.find((c) => c.id === me.cityId)!.name
 
   return (
     <main className={styles.page}>
@@ -92,6 +95,20 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
           <Chip key={h.id} label={h.label} emoji={h.emoji} selected={helps === h.id} onClick={() => setHelps(h.id)} />
         ))}
       </div>
+      <div className={styles.filters} role="group" aria-label="Place">
+        <Chip label="Anywhere" selected={!inMyCity} onClick={() => setInMyCity(false)} />
+        <Chip label={`In ${myCity}`} selected={inMyCity} onClick={() => setInMyCity(true)} />
+      </div>
+      {list.length === 0 && (
+        <div className={styles.empty}>
+          <p>No institution here matches these filters yet. Maybe you know one that could use a hand?</p>
+          {inMyCity && (
+            <Button variant="secondary" size="sm" onClick={() => setInMyCity(false)}>
+              Show institutions anywhere
+            </Button>
+          )}
+        </div>
+      )}
       <ul className={styles.list}>
         {list.map(({ institution, open }) => {
           const helped = HELPED.find((h) => h.id === institution.helps)!

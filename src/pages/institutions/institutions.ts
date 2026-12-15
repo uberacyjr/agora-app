@@ -3,10 +3,10 @@ import type { Cause, HelpedId, Institution } from '../../world/types'
 /** Not done yet: open or full, as on the board of causes. */
 export const isOpen = (cause: Cause) => cause.state !== 'done'
 
-/** Institutions helping `helps` (all when null), those with open causes first, each with its open count. */
-export function institutionList(institutions: Institution[], causes: Cause[], helps: HelpedId | null) {
+/** Institutions helping `helps` in city `cityId` (all when null), those with open causes first, each with its open count. */
+export function institutionList(institutions: Institution[], causes: Cause[], helps: HelpedId | null, cityId: string | null) {
   return institutions
-    .filter((i) => helps === null || i.helps === helps)
+    .filter((i) => (helps === null || i.helps === helps) && (cityId === null || i.cityId === cityId))
     .map((institution) => ({
       institution,
       open: causes.filter((c) => c.institutionId === institution.id && isOpen(c)).length,

@@ -9,7 +9,7 @@ const causes = sampleCauses(NOW)
 describe('institution list', () => {
   it('lists every institution with its open causes, those with open causes first', () => {
     const noneOpen = { ...INSTITUTIONS[0], id: 'none-open' }
-    const list = institutionList([noneOpen, ...INSTITUTIONS], causes, null)
+    const list = institutionList([noneOpen, ...INSTITUTIONS], causes, null, null)
     expect(list.length).toBe(9)
     expect(list.at(-1)!.institution.id).toBe('none-open')
     expect(list.at(-1)!.open).toBe(0)
@@ -18,7 +18,7 @@ describe('institution list', () => {
   })
 
   it('filters by who institutions help', () => {
-    const list = institutionList(INSTITUTIONS, causes, 'hungry')
+    const list = institutionList(INSTITUTIONS, causes, 'hungry', null)
     expect(list.map((e) => e.institution.id).sort()).toEqual(['olla-vecina', 'saffron-pantry'])
   })
 
@@ -28,8 +28,27 @@ describe('institution list', () => {
       cause: { ...causes[0], id: 'my-cause-1', institutionId: 'my-institution-1', proposedBy: ME, supporters: [] },
       institution: { id: 'my-institution-1', name: 'Corner Shelter', helps: 'homeless', cityId: 'lisbon', does: '', story: '' },
     })
-    const mine = institutionList(sim.institutions, sim.causes, 'homeless').find((e) => e.institution.id === 'my-institution-1')
+    const mine = institutionList(sim.institutions, sim.causes, 'homeless', null).find((e) => e.institution.id === 'my-institution-1')
     expect(mine?.open).toBe(1)
+  })
+
+  it('filters by city, together with who they help', () => {
+    const inLisbon = institutionList(INSTITUTIONS, causes, null, 'lisbon').map((e) => e.institution)
+    expect(inLisbon.length).toBeGreaterThan(0)
+    expect(inLisbon.length).toBeLessThan(INSTITUTIONS.length)
+    expect(inLisbon.every((i) => i.cityId === 'lisbon')).toBe(true)
+    expect(institutionList(INSTITUTIONS, causes, 'hungry', 'lisbon')).toEqual(
+      institutionList(INSTITUTIONS, causes, 'hungry', null).filter((e) => e.institution.cityId === 'lisbon'),
+    )
+    expect(institutionList(INSTITUTIONS, causes, null, 'nowhere')).toEqual([])
+  })
+
+  it('includes an institution I add in my city under my city', () => {
+    const sim = apply(createSim(1, NOW), {
+      type: 'add-institution',
+      institution: { id: 'my-institution-1', name: 'Corner Shelter', helps: 'homeless', cityId: 'lisbon', does: '', story: '' },
+    })
+    expect(institutionList(sim.institutions, sim.causes, null, 'lisbon').map((e) => e.institution.id)).toContain('my-institution-1')
   })
 })
 

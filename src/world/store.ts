@@ -7,8 +7,9 @@ export { ME }
 
 /** What I give when proposing a cause; the rest is filled in. */
 export type NewCause = Pick<Cause, 'title' | 'description' | 'cityId' | 'date' | 'kind' | 'needed'>
-/** An institution not in the list yet, given by name, with an optional contact. */
-export type NewInstitution = Pick<Institution, 'name' | 'helps' | 'cityId' | 'address' | 'state' | 'phone' | 'email'>
+/** An institution not in the list yet: its name, who it helps and its city; what it does, its story and its contact are optional. */
+export type NewInstitution = Pick<Institution, 'name' | 'helps' | 'cityId'> &
+  Partial<Pick<Institution, 'does' | 'story' | 'address' | 'state' | 'phone' | 'email'>>
 
 export interface WorldState extends SimState {
   paused: boolean
@@ -26,6 +27,8 @@ export interface WorldState extends SimState {
   reseed: (seed: number, now?: number) => void
   /** Proposes a cause for an institution, by id, or for a new one; returns the new cause's id. */
   proposeCause: (cause: NewCause, institution: string | NewInstitution) => string
+  /** Adds an institution without a cause; returns its id. */
+  addInstitution: (institution: NewInstitution) => string
   /** Does nothing when I already support it, or it is full or done. */
   supportCause: (causeId: string) => void
   /** A full cause is open again; a done one keeps its supporters. */
@@ -38,6 +41,13 @@ export interface WorldState extends SimState {
 }
 
 const replay = <T extends SimState>(state: T, actions: MyAction[]) => actions.reduce(apply, state)
+
+/** The institution with its id, the first `my-institution-<n>` not taken; `does` and `story` default to ''. */
+function withId(institution: NewInstitution, taken: Institution[]): Institution {
+  let n = 1
+  while (taken.some((i) => i.id === `my-institution-${n}`)) n++
+  return { does: '', story: '', ...institution, id: `my-institution-${n}` }
+}
 
 export const useWorld = create<WorldState>()(
   persist(
@@ -63,7 +73,7 @@ export const useWorld = create<WorldState>()(
         reseed: (seed, now = Date.now()) => set(replay(createSim(seed, now), get().actions)),
         proposeCause: (cause, institution) => {
           const n = get().actions.filter((a) => a.type === 'propose').length + 1
-          const added = typeof institution === 'string' ? undefined : { ...institution, id: `my-institution-${n}`, does: '', story: '' }
+          const added = typeof institution === 'string' ? undefined : withId(institution, get().institutions)
           const id = `my-cause-${n}`
           act({
             type: 'propose',
@@ -71,6 +81,11 @@ export const useWorld = create<WorldState>()(
             institution: added,
           })
           return id
+        },
+        addInstitution: (institution) => {
+          const added = withId(institution, get().institutions)
+          act({ type: 'add-institution', institution: added })
+          return added.id
         },
         supportCause: (causeId) => act({ type: 'support', causeId }),
         stopSupporting: (causeId) => act({ type: 'unsupport', causeId }),

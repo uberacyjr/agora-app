@@ -1,4 +1,5 @@
 import type { Cause, HelpedId, HelpKind, Institution } from '../../world/types'
+import { EMPTY_INSTITUTION, institutionProblems, type InstitutionDraft } from '../institutions/institutionDraft'
 
 export type Place = 'anywhere' | 'mine' | 'remote'
 
@@ -105,18 +106,30 @@ export function exampleDraft(todayDate: string, institution: Pick<Institution, '
   }
 }
 
-/** What to fix, beside each field; empty when the draft can be proposed. */
-export function problemsWith(draft: CauseDraft, todayDate: string): Partial<Record<keyof CauseDraft, string>> {
+/** The new institution in a draft, as the institution form holds it. */
+export const newInstitutionDraft = (draft: CauseDraft): InstitutionDraft => ({
+  ...EMPTY_INSTITUTION,
+  name: draft.newName,
+  helps: draft.newHelps,
+  cityId: draft.newCityId,
+  address: draft.newAddress,
+  state: draft.newState,
+  phone: draft.newPhone,
+  email: draft.newEmail,
+})
+
+/** What to fix, beside each field; empty when the draft can be proposed. A new institution must not share a name with one of `institutions`. */
+export function problemsWith(
+  draft: CauseDraft,
+  todayDate: string,
+  institutions: Institution[] = [],
+): Partial<Record<keyof CauseDraft, string>> {
   const problems: Partial<Record<keyof CauseDraft, string>> = {}
   if (!draft.institutionId) problems.institutionId = 'Choose the institution, or add a new one.'
   if (draft.institutionId === NEW_INSTITUTION) {
-    if (!draft.newName.trim()) problems.newName = 'Write the institution’s name.'
-    if (!draft.newHelps) problems.newHelps = 'Choose who it helps.'
-    if (!draft.newCityId) problems.newCityId = 'Choose its city.'
-    if (draft.newPhone.trim() && !/^[\d\s+\-()]+$/.test(draft.newPhone.trim()))
-      problems.newPhone = 'Use only digits, spaces, +, -, ( and ).'
-    if (draft.newEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.newEmail.trim()))
-      problems.newEmail = 'Write an email like name@example.org.'
+    const found = institutionProblems(newInstitutionDraft(draft), institutions, false)
+    for (const [name, problem] of Object.entries(found))
+      problems[`new${name[0].toUpperCase()}${name.slice(1)}` as keyof CauseDraft] = problem
   }
   if (!draft.title.trim()) problems.title = 'Give the cause a short title.'
   if (!draft.description.trim()) problems.description = 'Say what is needed.'

@@ -136,3 +136,16 @@
 .contact a {
   color: var(--navy);
 }
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.header h1:focus {
+  outline: none;
+}

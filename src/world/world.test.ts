@@ -257,6 +257,32 @@ describe('store', () => {
     expect(cause(useWorld, 'c2').supporters).toContain(ME)
   })
 
+  it('adds an institution on its own, with what it does, its story and contact, and keeps it after a reload', async () => {
+    let useWorld = await reload()
+    const kente = {
+      name: 'Kente Corner Seniors Club',
+      helps: 'older-people',
+      cityId: 'accra',
+      does: 'Weekday lunches for older people.',
+      story: 'It started with one table.',
+      phone: '+233 00 000 0000',
+      email: 'hello@kente-corner.example.org',
+    } as const
+    const id = useWorld.getState().addInstitution(kente)
+    const other = useWorld.getState().proposeCause(mine, { name: 'Corner Library', helps: 'children', cityId: 'lima' })
+    expect(useWorld.getState().institutions.find((i) => i.id === id)).toEqual({ ...kente, id })
+    expect(useWorld.getState().actions[0]).toEqual({ type: 'add-institution', institution: { ...kente, id } })
+    expect(cause(useWorld, other).institutionId).not.toBe(id)
+    expect(useWorld.getState().causes.some((c) => c.institutionId === id)).toBe(false)
+
+    useWorld = await reload()
+    expect(useWorld.getState().institutions.find((i) => i.id === id)).toEqual({ ...kente, id })
+    expect(useWorld.getState().institutions.length).toBe(10)
+    const next = useWorld.getState().addInstitution({ name: 'Another', helps: 'hungry', cityId: 'lima' })
+    expect(new Set(useWorld.getState().institutions.map((i) => i.id)).size).toBe(11)
+    expect(useWorld.getState().institutions.find((i) => i.id === next)).toMatchObject({ does: '', story: '' })
+  })
+
   it.each([0, 1])('opens a profile saved at version %i without onboarding', async (version) => {
     const old = { ...profile, task: 'Writing', hobbies: ['coffee'], joined: { month: 1, year: 2026 }, zone: 'cafe', status: 'coffee' }
     items.set('agora-profile', JSON.stringify({ state: { me: old }, version }))

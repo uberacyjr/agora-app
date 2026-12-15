@@ -53,3 +53,13 @@ describe('older addresses', () => {
     expect(redirectOf(from)).toBe(to)
   })
 })
+
+describe('a shared link', () => {
+  // A visitor without a profile is sent to /welcome with the query; once onboarded, /welcome passes it on.
+  it.each([
+    ['/welcome?cause=c1', '/causes?cause=c1'],
+    ['/welcome?shared=abc&demo', '/causes?shared=abc&demo'],
+  ])('brings %s back to %s after onboarding', (from, to) => {
+    expect(redirectOf(from)).toBe(to)
+  })
+})

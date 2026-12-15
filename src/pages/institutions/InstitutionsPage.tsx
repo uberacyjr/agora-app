@@ -19,7 +19,7 @@ function useLinkTo() {
   return (pathname: string, key?: string, value?: string) => {
     const params = new URLSearchParams(search)
     params.delete('institution')
-    if (key && value) params.set(key, value)
+    if (key && value !== undefined) params.set(key, value)
     return { pathname, search: params.size ? `?${params}` : '' }
   }
 }
@@ -67,10 +67,15 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
   const cities = useWorld((s) => s.cities)
   const me = useWorld((s) => s.me)!
   const [helps, setHelps] = useState<HelpedId | null>(null)
+  const [everywhere, setEverywhere] = useState(false)
   const [inMyCity, setInMyCity] = useState(false)
   const linkTo = useLinkTo()
-  const list = institutionList(institutions, causes, helps, inMyCity ? me.cityId : null)
-  const myCity = cities.find((c) => c.id === me.cityId)!.name
+  const myCityEntry = cities.find((c) => c.id === me.cityId)!
+  const myCountry = myCityEntry.country
+  const myCity = myCityEntry.name
+  const list = institutionList(institutions, causes, helps, everywhere ? null : myCountry, inMyCity ? me.cityId : null)
+  /** Where the list is looking, for the empty message. */
+  const where = inMyCity ? myCity : everywhere ? 'the world' : myCountry
 
   return (
     <main className={styles.page}>
@@ -86,9 +91,13 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
       </header>
       {unknown && (
         <p className={styles.notice} role="status">
-          That institution could not be found, so here are all of them.
+          That institution could not be found, so here is the list.
         </p>
       )}
+      <div className={styles.filters} role="group" aria-label="Country">
+        <Chip label={`My country (${myCountry})`} selected={!everywhere} onClick={() => setEverywhere(false)} />
+        <Chip label="Everywhere" selected={everywhere} onClick={() => setEverywhere(true)} />
+      </div>
       <div className={styles.filters} role="group" aria-label="Who they help">
         <Chip label="Everyone" selected={helps === null} onClick={() => setHelps(null)} />
         {HELPED.map((h) => (
@@ -100,13 +109,31 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
         <Chip label={`In ${myCity}`} selected={inMyCity} onClick={() => setInMyCity(true)} />
       </div>
       {list.length === 0 && (
-        <div className={styles.empty}>
-          <p>No institution here matches these filters yet. Maybe you know one that could use a hand?</p>
-          {inMyCity && (
-            <Button variant="secondary" size="sm" onClick={() => setInMyCity(false)}>
-              Show institutions anywhere
-            </Button>
-          )}
+        <div className={styles.none}>
+          <p>
+            <span aria-hidden="true">🌱 </span>
+            {helps ? `No institution in ${where} helps them yet.` : `No institution in ${where} is here yet.`} You
+            can help anywhere in the world, or add one by proposing a cause.
+          </p>
+          <div className={styles.noneActions}>
+            {inMyCity ? (
+              <Button variant="secondary" onClick={() => setInMyCity(false)}>
+                Show institutions anywhere
+              </Button>
+            ) : (
+              !everywhere && (
+                <Button variant="secondary" onClick={() => setEverywhere(true)}>
+                  See everywhere
+                </Button>
+              )
+            )}
+            <Link to={linkTo('/world')} className={styles.back}>
+              Open the World Map
+            </Link>
+            <Link to={linkTo('/causes', 'propose', '')} className={styles.propose}>
+              Propose a cause
+            </Link>
+          </div>
         </div>
       )}
       <ul className={styles.list}>

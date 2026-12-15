@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Ticker } from '../../touches/Ticker'
 import { Button } from '../../ui/Button'
 import { Chip } from '../../ui/Chip'
@@ -7,17 +7,20 @@ import { Drawer } from '../../ui/Drawer'
 import { toast } from '../../ui/toast'
 import { HELP_KINDS, HELPED } from '../../world/catalog'
 import { COMPANY_NAME } from '../../world/company'
+import { DEMO } from '../../world/demo'
 import { useWorld } from '../../world/store'
 import type { HelpedId } from '../../world/types'
 import { filterCauses, NO_FILTERS, orderBoard, type Filters, type Place } from './board'
 import { CauseCard } from './CauseCard'
 import { CauseDetail } from './CauseDetail'
 import { ProposeForm } from './ProposeForm'
+import { decodeShared } from './share'
 import styles from './SquarePage.module.css'
 
 /**
  * The board of causes. The address says what is open, so it survives a reload and can be shared:
- * `?cause=<id>` a cause's detail, `?propose` the form, `?propose=<institution id>` the form for that institution.
+ * `?cause=<id>` a cause's detail, `?propose` the form, `?propose=<institution id>` the form for that institution,
+ * `?shared=<cause>` a read-only preview of a cause proposed in someone else's browser, carried in the link.
  */
 export function SquarePage() {
   const causes = useWorld((s) => s.causes)
@@ -25,10 +28,13 @@ export function SquarePage() {
   const cities = useWorld((s) => s.cities)
   const me = useWorld((s) => s.me)!
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
 
   const causeId = params.get('cause')
   const cause = causes.find((c) => c.id === causeId)
+  const sharedText = params.get('shared')
+  const shared = sharedText === null ? null : decodeShared(sharedText)
   const propose = params.get('propose')
   const proposing = propose === '' || institutions.some((i) => i.id === propose)
 
@@ -42,11 +48,15 @@ export function SquarePage() {
     return next
   }
   const go = (changes: Record<string, string | null>) => setParams(search(changes))
-  const closeAll = () => go({ cause: null, propose: null })
+  const closeAll = () => go({ cause: null, propose: null, shared: null })
 
   const filtered = filters.kind !== NO_FILTERS.kind || filters.helps !== NO_FILTERS.helps || filters.place !== NO_FILTERS.place
   const { open, apart } = orderBoard(filterCauses(causes, filters, institutions, me.cityId))
-  const myCity = cities.find((c) => c.id === me.cityId)!.name
+  const { name: myCity, country: myCountry } = cities.find((c) => c.id === me.cityId)!
+  // Remote causes do not count: they are shown everywhere.
+  const nothingInMyCountry =
+    filters.scope === 'country' &&
+    !filterCauses(causes, NO_FILTERS, institutions, me.cityId).some((c) => c.cityId !== null && c.state === 'open')
   const places: [Place, string][] = [
     ['anywhere', 'Anywhere'],
     ['mine', `In ${myCity}`],
@@ -56,7 +66,7 @@ export function SquarePage() {
   const cards = (list: typeof causes) => (
     <ul className={styles.cards}>
       {list.map((c) => (
-        <CauseCard key={c.id} cause={c} to={`?${search({ cause: c.id, propose: null })}`} />
+        <CauseCard key={c.id} cause={c} to={`?${search({ cause: c.id, propose: null, shared: null })}`} />
       ))}
     </ul>
   )
@@ -79,10 +89,10 @@ export function SquarePage() {
         your browser.
       </p>
 
-      {causeId !== null && !cause && (
+      {((causeId !== null && !cause) || (sharedText !== null && !shared)) && (
         <p className={styles.notice} role="status">
-          We couldn’t find that cause. It may have been added in someone else’s browser.
-          <Button variant="ghost" size="sm" onClick={() => go({ cause: null })}>
+          This cause could not be found. Its link may be incomplete, or it was added in someone else’s browser.
+          <Button variant="ghost" size="sm" onClick={() => go({ cause: null, shared: null })}>
             Dismiss
           </Button>
         </p>
@@ -91,6 +101,14 @@ export function SquarePage() {
       <Ticker />
 
       <section className={styles.filters} aria-label="Filter causes">
+        <div role="group" aria-label="Country" className={styles.chips}>
+          <Chip
+            label={`My country (${myCountry})`}
+            selected={filters.scope === 'country'}
+            onClick={() => setFilters({ ...filters, scope: 'country' })}
+          />
+          <Chip label="Everywhere" selected={filters.scope === 'everywhere'} onClick={() => setFilters({ ...filters, scope: 'everywhere' })} />
+        </div>
         <div role="group" aria-label="Kind of help" className={styles.chips}>
           <Chip label="Any help" selected={filters.kind === 'all'} onClick={() => setFilters({ ...filters, kind: 'all' })} />
           {HELP_KINDS.map((k) => (
@@ -128,7 +146,27 @@ export function SquarePage() {
         <h2 id="open-title" className={styles.sectionTitle}>
           Needing support <span className={styles.count}>{open.length}</span>
         </h2>
-        {open.length > 0 ? (
+        {nothingInMyCountry ? (
+          <>
+            <div className={styles.empty}>
+              <p>
+                <span aria-hidden="true">🌱 </span>
+                Nothing is open in {myCountry} yet. You can help anywhere in the world, or be the first to propose a cause
+                here.
+              </p>
+              <div className={styles.emptyActions}>
+                <Button variant="secondary" onClick={() => setFilters({ ...filters, scope: 'everywhere' })}>
+                  See everywhere
+                </Button>
+                <Button variant="secondary" onClick={() => navigate(`/world${DEMO ? '?demo' : ''}`)}>
+                  Open the World Map
+                </Button>
+                <Button onClick={() => go({ cause: null, propose: '' })}>Propose a cause</Button>
+              </div>
+            </div>
+            {open.length > 0 && cards(open)}
+          </>
+        ) : open.length > 0 ? (
           cards(open)
         ) : (
           <div className={styles.empty}>
@@ -141,7 +179,7 @@ export function SquarePage() {
             </p>
             <div className={styles.emptyActions}>
               {filtered && (
-                <Button variant="secondary" onClick={() => setFilters(NO_FILTERS)}>
+                <Button variant="secondary" onClick={() => setFilters({ ...NO_FILTERS, scope: filters.scope })}>
                   Clear the filters
                 </Button>
               )}
@@ -172,6 +210,9 @@ export function SquarePage() {
       </Drawer>
       <Drawer open={!proposing && cause !== undefined} onClose={closeAll} title={cause?.title ?? ''}>
         {cause && <CauseDetail key={cause.id} cause={cause} />}
+      </Drawer>
+      <Drawer open={!proposing && !cause && shared !== null} onClose={closeAll} title={shared?.cause.title ?? ''}>
+        {shared && <CauseDetail key={sharedText} cause={shared.cause} shared={shared.institution} />}
       </Drawer>
     </main>
   )

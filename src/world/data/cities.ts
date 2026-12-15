@@ -43,6 +43,7 @@ const ROWS: CityRow[] = [
   ['bogota', 'Bogotá', 'Colombia', 'South America', 4.71, -74.07, 'America/Bogota', 170],
   ['lima', 'Lima', 'Peru', 'South America', -12.05, -77.04, 'America/Lima', 120],
   ['sao-paulo', 'São Paulo', 'Brazil', 'South America', -23.55, -46.63, 'America/Sao_Paulo', 380],
+  ['rio-de-janeiro', 'Rio de Janeiro', 'Brazil', 'South America', -22.91, -43.17, 'America/Sao_Paulo', 160],
   ['buenos-aires', 'Buenos Aires', 'Argentina', 'South America', -34.60, -58.38, 'America/Argentina/Buenos_Aires', 240],
   ['mcmurdo', 'McMurdo Station', 'Antarctica', 'Antarctica', -77.85, 166.67, 'Antarctica/McMurdo', 3],
 ]

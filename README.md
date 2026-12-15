@@ -42,7 +42,20 @@ The link preview shown by chat apps is in `index.html`, with absolute addresses;
 
 Routes: `/welcome`, `/square`, `/world` (and `/styleguide`). `/office` redirects to `/square`. Without a stored profile, every route except `/styleguide` redirects to `/welcome`; with one, `/` and `/welcome` go to `/square`. Onboarding asks for a name, an avatar and a city.
 
-Addresses for the screens still to come: `/square?cause=<id>` opens a cause, `/institutions?institution=<id>` an institution.
+## The Square: the board of causes
+
+The Square is the company's one board of causes: what institutions need, and who supports each one. The top says so in a sentence and offers "Propose a cause"; the board and the form both say that institutions and causes are samples, and that what you add is visible only in your browser.
+
+- **Board**: open causes first, closest date at the top; full and done ones apart below (full by date, then done, most recent first). Each card shows the title, the institution and who it helps, the place, the date, the kind of help, how many support it out of how many are needed, and a few supporters' faces. Filters: kind of help, who they help, and place (anywhere, my city, remote); when no open cause matches, the board offers to clear the filters or propose one.
+- **Detail** (a drawer): the description, the institution with a link to `/institutions?institution=<id>`, everyone who supports it, and what I can do now: support it or stop supporting it; a full or done cause says why it takes no more support. Whoever proposed a cause can mark it as done with one line on what it achieved; it then shows that line and a thank-you to its supporters. Supporting and finishing play a short burst of emoji, left out when reduced motion is on.
+- **Propose** (a drawer): the institution, from the list or a new one with its name, who it helps and its city; then title, what is needed, kind of help, city or remote, day and people (2 to 50). Each field says what to fix beside it, and "Fill in an example" fills it in one click. The new cause opens at once with me as its first supporter, and a simulated coworker joins it within about 10 seconds (if it has a place to spare: coworkers never take the last one). A new institution is in the list for the next proposal.
+
+The logic (filters, order, the form's checks) is in `src/pages/square/board.ts`, with its tests.
+
+The address says what is open, so it survives a reload and can be shared (other parameters, like `?demo`, stay):
+
+- `/square?cause=<id>`: that cause's detail; an unknown id shows the board with a short notice.
+- `/square?propose`: the form; `/square?propose=<institution id>` with that institution chosen. An unknown id shows the board.
 
 ## Institutions and causes
 
@@ -61,14 +74,14 @@ All four are in the store, and are the only way to change causes:
 
 | Action | | Rule |
 | --- | --- | --- |
-| Propose | `proposeCause(cause, institution)` | `institution` is an existing institution's id, or a new one given by `{ name, helps, cityId }` (a catalogue city). Returns the new cause's id; I am its proposer and it starts open with no supporters. |
+| Propose | `proposeCause(cause, institution)` | `institution` is an existing institution's id, or a new one given by `{ name, helps, cityId }` (a catalogue city). Returns the new cause's id; I am its proposer and it starts open with no supporters (the Square then supports it for me). |
 | Support | `supportCause(causeId)` | Only an open cause, and only once per person. The last place makes it full. |
 | Stop supporting | `stopSupporting(causeId)` | Only a cause I support that is not done. A full cause becomes open again. |
 | Mark done | `markDone(causeId, achieved)` | Only the person who proposed it, and only once. A done cause accepts no one and no one leaves it. |
 
 An action that is not allowed changes nothing.
 
-Simulated coworkers now and then support an open cause, which shows in the recent activity. They never take a cause's last place: that one is left for people.
+Simulated coworkers now and then support an open cause, which shows in the recent activity. They never take a cause's last place: that one is left for people. A cause I propose gets its first coworker within 10 seconds of simulation time, if it has a place to spare.
 
 ### Sample data
 

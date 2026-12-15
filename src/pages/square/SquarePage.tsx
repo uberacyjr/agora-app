@@ -1,41 +1,178 @@
+import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Ticker } from '../../touches/Ticker'
-import { HELP_KINDS } from '../../world/catalog'
+import { Button } from '../../ui/Button'
+import { Chip } from '../../ui/Chip'
+import { Drawer } from '../../ui/Drawer'
+import { toast } from '../../ui/toast'
+import { HELP_KINDS, HELPED } from '../../world/catalog'
+import { COMPANY_NAME } from '../../world/company'
 import { useWorld } from '../../world/store'
+import type { HelpedId } from '../../world/types'
+import { filterCauses, NO_FILTERS, orderBoard, type Filters, type Place } from './board'
+import { CauseCard } from './CauseCard'
+import { CauseDetail } from './CauseDetail'
+import { ProposeForm } from './ProposeForm'
 import styles from './SquarePage.module.css'
 
+/**
+ * The board of causes. The address says what is open, so it survives a reload and can be shared:
+ * `?cause=<id>` a cause's detail, `?propose` the form, `?propose=<institution id>` the form for that institution.
+ */
 export function SquarePage() {
   const causes = useWorld((s) => s.causes)
   const institutions = useWorld((s) => s.institutions)
   const cities = useWorld((s) => s.cities)
-  const open = causes.filter((c) => c.state !== 'done')
+  const me = useWorld((s) => s.me)!
+  const [params, setParams] = useSearchParams()
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS)
+
+  const causeId = params.get('cause')
+  const cause = causes.find((c) => c.id === causeId)
+  const propose = params.get('propose')
+  const proposing = propose === '' || institutions.some((i) => i.id === propose)
+
+  /** The address with some parameters set or removed; the rest, like `?demo`, stays. */
+  const search = (changes: Record<string, string | null>) => {
+    const next = new URLSearchParams(params)
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === null) next.delete(key)
+      else next.set(key, value)
+    }
+    return next
+  }
+  const go = (changes: Record<string, string | null>) => setParams(search(changes))
+  const closeAll = () => go({ cause: null, propose: null })
+
+  const filtered = filters.kind !== NO_FILTERS.kind || filters.helps !== NO_FILTERS.helps || filters.place !== NO_FILTERS.place
+  const { open, apart } = orderBoard(filterCauses(causes, filters, institutions, me.cityId))
+  const myCity = cities.find((c) => c.id === me.cityId)!.name
+  const places: [Place, string][] = [
+    ['anywhere', 'Anywhere'],
+    ['mine', `In ${myCity}`],
+    ['remote', 'Remote'],
+  ]
+
+  const cards = (list: typeof causes) => (
+    <ul className={styles.cards}>
+      {list.map((c) => (
+        <CauseCard key={c.id} cause={c} to={`?${search({ cause: c.id, propose: null })}`} />
+      ))}
+    </ul>
+  )
 
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <h1>The Agora Square</h1>
-        <p>
-          {open.length} {open.length === 1 ? 'cause needs' : 'causes need'} the company’s help.
-        </p>
+        <div>
+          <h1>The Square</h1>
+          <p className={styles.lead}>
+            These are the causes {COMPANY_NAME} supports together, and anyone in the company can lend a hand.
+          </p>
+        </div>
+        <Button onClick={() => go({ cause: null, propose: '' })}>
+          <span aria-hidden="true">＋</span> Propose a cause
+        </Button>
       </header>
+      <p className={styles.sample}>
+        <span aria-hidden="true">ⓘ</span> The institutions and causes here are samples. What you add is visible only in
+        your browser.
+      </p>
+
+      {causeId !== null && !cause && (
+        <p className={styles.notice} role="status">
+          We couldn’t find that cause. It may have been added in someone else’s browser.
+          <Button variant="ghost" size="sm" onClick={() => go({ cause: null })}>
+            Dismiss
+          </Button>
+        </p>
+      )}
+
       <Ticker />
-      <ul className={styles.causes}>
-        {open.map((cause) => {
-          const kind = HELP_KINDS.find((k) => k.id === cause.kind)!
-          return (
-            <li key={cause.id}>
-              <strong>{cause.title}</strong>
-              <span>
-                {institutions.find((i) => i.id === cause.institutionId)!.name} ·{' '}
-                {cause.cityId ? cities.find((c) => c.id === cause.cityId)!.name : 'Remote'} · {cause.date}
-              </span>
-              <span>
-                {kind.emoji} {kind.label} · {cause.supporters.length} of {cause.needed} people
-                {cause.state === 'full' && ' · Full'}
-              </span>
-            </li>
-          )
-        })}
-      </ul>
+
+      <section className={styles.filters} aria-label="Filter causes">
+        <div role="group" aria-label="Kind of help" className={styles.chips}>
+          <Chip label="Any help" selected={filters.kind === 'all'} onClick={() => setFilters({ ...filters, kind: 'all' })} />
+          {HELP_KINDS.map((k) => (
+            <Chip
+              key={k.id}
+              label={k.label}
+              emoji={k.emoji}
+              selected={filters.kind === k.id}
+              onClick={() => setFilters({ ...filters, kind: k.id })}
+            />
+          ))}
+        </div>
+        <div role="group" aria-label="Place" className={styles.chips}>
+          {places.map(([place, label]) => (
+            <Chip key={place} label={label} selected={filters.place === place} onClick={() => setFilters({ ...filters, place })} />
+          ))}
+        </div>
+        <label className={styles.helps}>
+          Who they help
+          <select
+            value={filters.helps}
+            onChange={(e) => setFilters({ ...filters, helps: e.target.value as HelpedId | 'all' })}
+          >
+            <option value="all">Everyone</option>
+            {HELPED.map((h) => (
+              <option key={h.id} value={h.id}>
+                {h.emoji} {h.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </section>
+
+      <section aria-labelledby="open-title">
+        <h2 id="open-title" className={styles.sectionTitle}>
+          Needing support <span className={styles.count}>{open.length}</span>
+        </h2>
+        {open.length > 0 ? (
+          cards(open)
+        ) : (
+          <div className={styles.empty}>
+            <p>
+              <span aria-hidden="true">🌱 </span>
+              {filtered
+                ? 'No open cause matches these filters right now.'
+                : 'Every cause has the people it needs right now.'}{' '}
+              Maybe you know an institution that could use a hand?
+            </p>
+            <div className={styles.emptyActions}>
+              {filtered && (
+                <Button variant="secondary" onClick={() => setFilters(NO_FILTERS)}>
+                  Clear the filters
+                </Button>
+              )}
+              <Button onClick={() => go({ cause: null, propose: '' })}>Propose a cause</Button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {apart.length > 0 && (
+        <section aria-labelledby="apart-title" className={styles.apart}>
+          <h2 id="apart-title" className={styles.sectionTitle}>
+            Full and done <span className={styles.count}>{apart.length}</span>
+          </h2>
+          {cards(apart)}
+        </section>
+      )}
+
+      <Drawer open={proposing} onClose={closeAll} title="Propose a cause">
+        <ProposeForm
+          key={propose}
+          institutionId={propose ?? ''}
+          onProposed={(id) => {
+            go({ propose: null, cause: id })
+            toast('Your cause is on the board, with you as its first supporter.', '🌱')
+          }}
+        />
+      </Drawer>
+      <Drawer open={!proposing && cause !== undefined} onClose={closeAll} title={cause?.title ?? ''}>
+        {cause && <CauseDetail key={cause.id} cause={cause} />}
+      </Drawer>
     </main>
   )
 }

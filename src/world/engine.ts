@@ -36,6 +36,8 @@ export const EVENTS_CAP = 50
 const SECOND = 1000
 const SUPPORT_EVERY: [number, number] = [45 * SECOND, 180 * SECOND]
 const DRIFT_EVERY = 3 * SECOND
+/** A cause I propose gets its first coworker this soon, so I see it come alive. */
+const FIRST_COWORKER_IN = 10 * SECOND
 
 /** mulberry32, with its state kept in SimState so runs can be replayed. */
 function makeRng(state: number) {
@@ -118,6 +120,7 @@ export function apply<T extends SimState>(state: T, action: MyAction): T {
       ...state,
       institutions: institution ? [...state.institutions, institution] : state.institutions,
       causes: [...state.causes, cause],
+      nextSupportAt: Math.min(state.nextSupportAt, state.clock + FIRST_COWORKER_IN),
     }
   }
   const cause = state.causes.find((c) => c.id === action.causeId)
@@ -164,8 +167,10 @@ export function advance(state: SimState, ms: number): SimState {
     } else {
       // A coworker supports an open cause, but never takes its last place: that one is left for people.
       const roomy = causes.filter((c) => c.state === 'open' && c.supporters.length < c.needed - 1)
+      // A cause of mine that no coworker supports yet goes first.
+      const waiting = roomy.filter((c) => c.proposedBy === ME && c.supporters.every((id) => id === ME))
       if (roomy.length) {
-        const cause = rng.pick(roomy)
+        const cause = rng.pick(waiting.length ? waiting : roomy)
         const person = rng.pick(state.people.filter((p) => !cause.supporters.includes(p.id)))
         causes = causes.map((c) => (c === cause ? supported(c, person.id) : c))
         newEvents.push({ id: nextEventId++, at, type: 'support', personId: person.id, causeId: cause.id })

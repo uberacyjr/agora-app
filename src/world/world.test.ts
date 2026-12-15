@@ -178,6 +178,16 @@ describe('store', () => {
     expect(cause(useWorld, id)).toMatchObject({ state: 'open', supporters: [] })
   })
 
+  it('has a coworker support a cause I propose within 20 seconds', async () => {
+    const useWorld = await reload()
+    const world = useWorld.getState
+    const id = world().proposeCause({ ...mine, needed: 6 }, 'farolim')
+    world().supportCause(id)
+    for (let second = 0; second < 20; second++) world().tick(1000)
+    expect(cause(useWorld, id).supporters[0]).toBe(ME)
+    expect(cause(useWorld, id).supporters.length).toBeGreaterThan(1)
+  })
+
   it('lets only the person who proposed a cause mark it as done', async () => {
     const useWorld = await reload()
     const world = useWorld.getState

@@ -5,10 +5,12 @@ import { Button } from '../../ui/Button'
 import { Chip } from '../../ui/Chip'
 import { Drawer } from '../../ui/Drawer'
 import { toast } from '../../ui/toast'
+import { VerificationBadge } from '../../ui/VerificationBadge'
 import { HELPED } from '../../world/catalog'
 import { INSTITUTIONS } from '../../world/data/giving'
 import { ME, useWorld } from '../../world/store'
-import type { HelpedId, Institution } from '../../world/types'
+import type { HelpedId, Institution, VerificationCheck } from '../../world/types'
+import { useVerification } from '../../world/verify'
 import { AddInstitutionForm } from './AddInstitutionForm'
 import { institutionCauses, institutionList } from './institutions'
 import styles from './InstitutionsPage.module.css'
@@ -22,6 +24,12 @@ function useLinkTo() {
     if (key && value !== undefined) params.set(key, value)
     return { pathname, search: params.size ? `?${params}` : '' }
   }
+}
+
+const CHECK_RESULTS: Record<VerificationCheck['result'], string> = {
+  ok: 'Confirmed',
+  wrong: 'Does not match',
+  unknown: 'Not confirmed',
 }
 
 const SAMPLES = 'These institutions, their stories and causes are samples: names are invented.'
@@ -143,6 +151,7 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
             <li key={institution.id}>
               <Link to={linkTo('/institutions', 'institution', institution.id)} className={styles.item}>
                 <strong>{institution.name}</strong>
+                <VerificationBadge institution={institution} />
                 <span>
                   <span aria-hidden="true">{helped.emoji}</span> {helped.label} ·{' '}
                   {cities.find((c) => c.id === institution.cityId)!.name}
@@ -172,6 +181,7 @@ function InstitutionDetail({ institution }: { institution: Institution }) {
     if ((state as { added?: boolean } | null)?.added) heading.current?.focus()
   }, [state])
   const { open, done, supporters } = institutionCauses(causes, institution.id)
+  const verification = useVerification(institution)
   const sample = INSTITUTIONS.some((i) => i.id === institution.id)
   const helped = HELPED.find((h) => h.id === institution.helps)!
   const city = cities.find((c) => c.id === institution.cityId)!
@@ -190,6 +200,7 @@ function InstitutionDetail({ institution }: { institution: Institution }) {
         <h1 ref={heading} tabIndex={-1}>
           {institution.name}
         </h1>
+        <VerificationBadge institution={institution} />
         <p>
           <span aria-hidden="true">{helped.emoji}</span> {helped.label} · {city.name}, {city.country}
         </p>
@@ -252,6 +263,39 @@ function InstitutionDetail({ institution }: { institution: Institution }) {
           </>
         ) : (
           <p className={styles.empty}>No contact details yet.</p>
+        )}
+      </section>
+
+      <section className={styles.section} aria-labelledby="checked">
+        <h2 id="checked">What we checked</h2>
+        <p className={styles.samples}>
+          In this preview the check is simulated, like the samples. Agora will look each institution up in public
+          registries and check its contact.
+        </p>
+        {verification.checkedAt === null ? (
+          <p className={styles.empty} role="status">
+            Checking it now…
+          </p>
+        ) : (
+          <>
+            <ul className={styles.checks}>
+              {verification.checks.map((check) => (
+                <li key={check.what}>
+                  <strong>{check.what[0].toUpperCase() + check.what.slice(1)}</strong>
+                  <span className={styles[check.result]}>{CHECK_RESULTS[check.result]}</span>
+                  <span>{check.reason}</span>
+                  {check.found && <span>Found: {check.found}</span>}
+                </li>
+              ))}
+            </ul>
+            <p className={styles.empty}>
+              Checked on{' '}
+              <time dateTime={verification.checkedAt}>
+                {new Date(verification.checkedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+              </time>
+              .
+            </p>
+          </>
         )}
       </section>
 

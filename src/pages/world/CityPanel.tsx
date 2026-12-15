@@ -1,5 +1,6 @@
 import type { Ref } from 'react'
 import { Link } from 'react-router-dom'
+import { VerificationBadge } from '../../ui/VerificationBadge'
 import { DEMO } from '../../world/demo'
 import { useWorld } from '../../world/store'
 import type { City } from '../../world/types'
@@ -52,7 +53,8 @@ export function CityPanel({ ref, city, now, isMine, side, onClose }: CityPanelPr
             <li key={institution.id}>
               <Link className={styles.institution} to={`/institutions?institution=${institution.id}${demo}`}>
                 {institution.name}
-              </Link>
+              </Link>{' '}
+              <VerificationBadge institution={institution} />
               {causes.length > 0 && (
                 <ul className={styles.causes}>
                   {causes.map((cause) => (

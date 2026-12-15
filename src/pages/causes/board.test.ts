@@ -112,6 +112,12 @@ describe('propose form checks', () => {
       expect(Object.keys(problemsWith({ ...draft, newEmail }, TODAY)), newEmail).toEqual(['newEmail'])
   })
 
+  it('refuses a new institution named like one already in the list', () => {
+    const draft = { ...example, institutionId: NEW_INSTITUTION, newName: 'night  kettle', newHelps: 'homeless', newCityId: 'lima' } as const
+    expect(problemsWith(draft, TODAY, INSTITUTIONS).newName).toContain('Night Kettle')
+    expect(problemsWith(draft, TODAY)).toEqual({})
+  })
+
   it('does not accept a past date, but accepts today', () => {
     expect(problemsWith({ ...example, date: '2026-12-13' }, TODAY).date).toBeTruthy()
     expect(problemsWith({ ...example, date: TODAY }, TODAY).date).toBeUndefined()

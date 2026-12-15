@@ -1,10 +1,15 @@
-import { useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Avatar } from '../../ui/Avatar'
+import { Button } from '../../ui/Button'
 import { Chip } from '../../ui/Chip'
+import { Drawer } from '../../ui/Drawer'
+import { toast } from '../../ui/toast'
 import { HELPED } from '../../world/catalog'
+import { INSTITUTIONS } from '../../world/data/giving'
 import { ME, useWorld } from '../../world/store'
 import type { HelpedId, Institution } from '../../world/types'
+import { AddInstitutionForm } from './AddInstitutionForm'
 import { institutionCauses, institutionList } from './institutions'
 import styles from './InstitutionsPage.module.css'
 
@@ -21,19 +26,42 @@ function useLinkTo() {
 
 const SAMPLES = 'These institutions, their stories and causes are samples: names are invented.'
 
+/** `?institution=<id>` shows one institution; `?add` opens the form to add one, over either. */
 export function InstitutionsPage() {
   const [params] = useSearchParams()
+  const navigate = useNavigate()
   const id = params.get('institution')
   const institutions = useWorld((s) => s.institutions)
   const institution = id ? institutions.find((i) => i.id === id) : undefined
-  return institution ? (
-    <InstitutionDetail institution={institution} />
-  ) : (
-    <InstitutionList unknown={id !== null} />
+  /** Keeps the other parameters, such as `?demo`; a bare `?add` stays bare. */
+  const go = (changes: Record<string, string | null>, state?: { added: true }) => {
+    const next = new URLSearchParams(params)
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === null) next.delete(key)
+      else next.set(key, value)
+    }
+    navigate({ search: next.size ? `?${next.toString().replace(/=(?=&|$)/g, '')}` : '' }, { state })
+  }
+  return (
+    <>
+      {institution ? (
+        <InstitutionDetail institution={institution} />
+      ) : (
+        <InstitutionList unknown={id !== null} onAdd={() => go({ add: '' })} />
+      )}
+      <Drawer open={params.has('add')} onClose={() => go({ add: null })} title="Add an institution">
+        <AddInstitutionForm
+          onAdded={(added) => {
+            go({ add: null, institution: added }, { added: true })
+            toast('Thank you! It is on the list, ready for its first cause.', '🌱')
+          }}
+        />
+      </Drawer>
+    </>
   )
 }
 
-function InstitutionList({ unknown }: { unknown: boolean }) {
+function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => void }) {
   const institutions = useWorld((s) => s.institutions)
   const causes = useWorld((s) => s.causes)
   const cities = useWorld((s) => s.cities)
@@ -44,7 +72,12 @@ function InstitutionList({ unknown }: { unknown: boolean }) {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <h1>Institutions</h1>
+        <div className={styles.heading}>
+          <h1>Institutions</h1>
+          <Button size="sm" onClick={onAdd}>
+            Add an institution
+          </Button>
+        </div>
         <p>Nonprofits that help vulnerable people, and what they need from us.</p>
         <p className={styles.samples}>{SAMPLES}</p>
       </header>
@@ -88,7 +121,14 @@ function InstitutionDetail({ institution }: { institution: Institution }) {
   const people = useWorld((s) => s.people)
   const me = useWorld((s) => s.me)
   const linkTo = useLinkTo()
+  const { state } = useLocation()
+  const heading = useRef<HTMLHeadingElement>(null)
+  // Just added: the form's drawer has closed, so the focus starts here.
+  useEffect(() => {
+    if ((state as { added?: boolean } | null)?.added) heading.current?.focus()
+  }, [state])
   const { open, done, supporters } = institutionCauses(causes, institution.id)
+  const sample = INSTITUTIONS.some((i) => i.id === institution.id)
   const helped = HELPED.find((h) => h.id === institution.helps)!
   const city = cities.find((c) => c.id === institution.cityId)!
   const supporterList = supporters.flatMap((id) => {
@@ -103,7 +143,9 @@ function InstitutionDetail({ institution }: { institution: Institution }) {
         ← All institutions
       </Link>
       <header className={styles.header}>
-        <h1>{institution.name}</h1>
+        <h1 ref={heading} tabIndex={-1}>
+          {institution.name}
+        </h1>
         <p>
           <span aria-hidden="true">{helped.emoji}</span> {helped.label} · {city.name}, {city.country}
         </p>
@@ -114,7 +156,7 @@ function InstitutionDetail({ institution }: { institution: Institution }) {
         <section className={styles.section} aria-labelledby="does">
           <h2 id="does">What it does</h2>
           <p>{institution.does}</p>
-          <p className={styles.story}>{institution.story}</p>
+          {institution.story && <p className={styles.story}>{institution.story}</p>}
         </section>
       ) : (
         <p className={styles.notice}>A coworker added this institution by name; its story is still to be told.</p>
@@ -125,7 +167,7 @@ function InstitutionDetail({ institution }: { institution: Institution }) {
         {institution.address || institution.state || institution.phone || institution.email ? (
           <>
             <p className={styles.samples}>
-              {institution.does
+              {sample
                 ? 'A sample contact: it is invented and reaches nobody.'
                 : 'A sample contact, as a coworker gave it; it stays in this browser.'}
             </p>
@@ -173,46 +215,55 @@ function InstitutionDetail({ institution }: { institution: Institution }) {
         Propose a cause for this institution
       </Link>
 
-      <section className={styles.section} aria-labelledby="open">
-        <h2 id="open">Causes in progress</h2>
-        {open.length === 0 ? (
-          <p className={styles.empty}>Nothing open right now. It may need something you could propose.</p>
-        ) : (
-          <ul className={styles.causes}>
-            {open.map((cause) => (
-              <li key={cause.id}>
-                <Link to={linkTo('/causes', 'cause', cause.id)} className={styles.item}>
-                  <strong>{cause.title}</strong>
-                  <span>{cause.date}</span>
-                  <span>
-                    {cause.supporters.length} of {cause.needed} people
-                    {cause.state === 'full' && ' · Full'}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {open.length + done.length === 0 ? (
+        <section className={styles.section} aria-labelledby="open">
+          <h2 id="open">Causes</h2>
+          <p className={styles.empty}>No causes yet. What could {institution.name} use a hand with?</p>
+        </section>
+      ) : (
+        <>
+          <section className={styles.section} aria-labelledby="open">
+            <h2 id="open">Causes in progress</h2>
+            {open.length === 0 ? (
+              <p className={styles.empty}>Nothing open right now. It may need something you could propose.</p>
+            ) : (
+              <ul className={styles.causes}>
+                {open.map((cause) => (
+                  <li key={cause.id}>
+                    <Link to={linkTo('/causes', 'cause', cause.id)} className={styles.item}>
+                      <strong>{cause.title}</strong>
+                      <span>{cause.date}</span>
+                      <span>
+                        {cause.supporters.length} of {cause.needed} people
+                        {cause.state === 'full' && ' · Full'}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-      <section className={styles.section} aria-labelledby="done">
-        <h2 id="done">What we have done together</h2>
-        {done.length === 0 ? (
-          <p className={styles.empty}>
-            Nothing done with {institution.name} yet. The first cause together is still ahead of us.
-          </p>
-        ) : (
-          <ul className={styles.causes}>
-            {done.map((cause) => (
-              <li key={cause.id} className={styles.done}>
-                <strong>{cause.title}</strong>
-                <span>{cause.date}</span>
-                <span>{cause.achieved}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          <section className={styles.section} aria-labelledby="done">
+            <h2 id="done">What we have done together</h2>
+            {done.length === 0 ? (
+              <p className={styles.empty}>
+                Nothing done with {institution.name} yet. The first cause together is still ahead of us.
+              </p>
+            ) : (
+              <ul className={styles.causes}>
+                {done.map((cause) => (
+                  <li key={cause.id} className={styles.done}>
+                    <strong>{cause.title}</strong>
+                    <span>{cause.date}</span>
+                    <span>{cause.achieved}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
 
       <section className={styles.section} aria-labelledby="supporters">
         <h2 id="supporters">People who have supported it</h2>

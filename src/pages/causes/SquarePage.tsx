@@ -13,11 +13,13 @@ import { filterCauses, NO_FILTERS, orderBoard, type Filters, type Place } from '
 import { CauseCard } from './CauseCard'
 import { CauseDetail } from './CauseDetail'
 import { ProposeForm } from './ProposeForm'
+import { decodeShared } from './share'
 import styles from './SquarePage.module.css'
 
 /**
  * The board of causes. The address says what is open, so it survives a reload and can be shared:
- * `?cause=<id>` a cause's detail, `?propose` the form, `?propose=<institution id>` the form for that institution.
+ * `?cause=<id>` a cause's detail, `?propose` the form, `?propose=<institution id>` the form for that institution,
+ * `?shared=<cause>` a read-only preview of a cause proposed in someone else's browser, carried in the link.
  */
 export function SquarePage() {
   const causes = useWorld((s) => s.causes)
@@ -29,6 +31,8 @@ export function SquarePage() {
 
   const causeId = params.get('cause')
   const cause = causes.find((c) => c.id === causeId)
+  const sharedText = params.get('shared')
+  const shared = sharedText === null ? null : decodeShared(sharedText)
   const propose = params.get('propose')
   const proposing = propose === '' || institutions.some((i) => i.id === propose)
 
@@ -42,7 +46,7 @@ export function SquarePage() {
     return next
   }
   const go = (changes: Record<string, string | null>) => setParams(search(changes))
-  const closeAll = () => go({ cause: null, propose: null })
+  const closeAll = () => go({ cause: null, propose: null, shared: null })
 
   const filtered = filters.kind !== NO_FILTERS.kind || filters.helps !== NO_FILTERS.helps || filters.place !== NO_FILTERS.place
   const { open, apart } = orderBoard(filterCauses(causes, filters, institutions, me.cityId))
@@ -56,7 +60,7 @@ export function SquarePage() {
   const cards = (list: typeof causes) => (
     <ul className={styles.cards}>
       {list.map((c) => (
-        <CauseCard key={c.id} cause={c} to={`?${search({ cause: c.id, propose: null })}`} />
+        <CauseCard key={c.id} cause={c} to={`?${search({ cause: c.id, propose: null, shared: null })}`} />
       ))}
     </ul>
   )
@@ -79,10 +83,10 @@ export function SquarePage() {
         your browser.
       </p>
 
-      {causeId !== null && !cause && (
+      {((causeId !== null && !cause) || (sharedText !== null && !shared)) && (
         <p className={styles.notice} role="status">
-          We couldn’t find that cause. It may have been added in someone else’s browser.
-          <Button variant="ghost" size="sm" onClick={() => go({ cause: null })}>
+          This cause could not be found. Its link may be incomplete, or it was added in someone else’s browser.
+          <Button variant="ghost" size="sm" onClick={() => go({ cause: null, shared: null })}>
             Dismiss
           </Button>
         </p>
@@ -172,6 +176,9 @@ export function SquarePage() {
       </Drawer>
       <Drawer open={!proposing && cause !== undefined} onClose={closeAll} title={cause?.title ?? ''}>
         {cause && <CauseDetail key={cause.id} cause={cause} />}
+      </Drawer>
+      <Drawer open={!proposing && !cause && shared !== null} onClose={closeAll} title={shared?.cause.title ?? ''}>
+        {shared && <CauseDetail key={sharedText} cause={shared.cause} shared={shared.institution} />}
       </Drawer>
     </main>
   )

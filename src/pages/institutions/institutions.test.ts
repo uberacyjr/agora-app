@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { INSTITUTIONS, sampleCauses } from '../../world/data/giving'
 import { apply, createSim, ME } from '../../world/engine'
+import type { HelpedId } from '../../world/types'
 import { institutionCauses, institutionList } from './institutions'
 
 const NOW = Date.UTC(2026, 11, 14, 12)
@@ -10,7 +11,7 @@ describe('institution list', () => {
   it('lists every institution with its open causes, those with open causes first', () => {
     const noneOpen = { ...INSTITUTIONS[0], id: 'none-open' }
     const list = institutionList([noneOpen, ...INSTITUTIONS], causes, null)
-    expect(list.length).toBe(9)
+    expect(list.length).toBe(INSTITUTIONS.length + 1)
     expect(list.at(-1)!.institution.id).toBe('none-open')
     expect(list.at(-1)!.open).toBe(0)
     // Farolim has one open and one full cause; its done ones would not count.
@@ -19,7 +20,17 @@ describe('institution list', () => {
 
   it('filters by who institutions help', () => {
     const list = institutionList(INSTITUTIONS, causes, 'hungry')
-    expect(list.map((e) => e.institution.id).sort()).toEqual(['olla-vecina', 'saffron-pantry'])
+    expect(list.map((e) => e.institution.id).sort()).toEqual(['comedor-las-lomas', 'olla-vecina', 'saffron-pantry', 'southside-supper'])
+  })
+
+  it('lists only my country’s institutions, or all of them everywhere', () => {
+    const ids = (country: string | null, helps: HelpedId | null = null) =>
+      institutionList(INSTITUTIONS, causes, helps, country).map((e) => e.institution.id).sort()
+    expect(ids('Brazil')).toEqual(['bem-te-vi', 'ponte-aberta'])
+    expect(ids('United States')).toEqual(['southside-supper', 'stoop-light'])
+    expect(ids('Japan')).toEqual([])
+    expect(ids('Peru', 'hungry')).toEqual(['comedor-las-lomas'])
+    expect(ids(null)).toHaveLength(INSTITUTIONS.length)
   })
 
   it('includes an institution I add while proposing a cause', () => {
@@ -28,7 +39,8 @@ describe('institution list', () => {
       cause: { ...causes[0], id: 'my-cause-1', institutionId: 'my-institution-1', proposedBy: ME, supporters: [] },
       institution: { id: 'my-institution-1', name: 'Corner Shelter', helps: 'homeless', cityId: 'lisbon', does: '', story: '' },
     })
-    const mine = institutionList(sim.institutions, sim.causes, 'homeless').find((e) => e.institution.id === 'my-institution-1')
+    // In Lisbon, so in my country, Portugal, at once.
+    const mine = institutionList(sim.institutions, sim.causes, 'homeless', 'Portugal').find((e) => e.institution.id === 'my-institution-1')
     expect(mine?.open).toBe(1)
   })
 })

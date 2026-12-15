@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CITIES } from '../../world/data/cities'
 import { INSTITUTIONS, sampleCauses } from '../../world/data/giving'
 import type { Cause } from '../../world/types'
 import {
@@ -15,27 +16,66 @@ import {
 
 const causes = sampleCauses(Date.UTC(2026, 11, 14, 12))
 const titles = (list: Cause[]) => list.map((c) => c.title)
+const EVERYWHERE: Filters = { ...NO_FILTERS, scope: 'everywhere' }
 const filter = (changes: Partial<Filters>, myCityId = 'lisbon') =>
-  titles(filterCauses(causes, { ...NO_FILTERS, ...changes }, INSTITUTIONS, myCityId))
+  titles(filterCauses(causes, { ...EVERYWHERE, ...changes }, INSTITUTIONS, myCityId))
+const REMOTE_TITLES = ['English conversation by video', 'A website for the reading room']
+
+describe('my country', () => {
+  it.each([
+    ['sao-paulo', 'Brazil'],
+    ['buenos-aires', 'Argentina'],
+    ['lima', 'Peru'],
+    ['new-york', 'United States'],
+  ])('opens, for someone in %s, on two open causes of %s or more and the remote ones', (myCityId, country) => {
+    const shown = filterCauses(causes, NO_FILTERS, INSTITUTIONS, myCityId)
+    const own = shown.filter((c) => c.cityId !== null)
+    expect(own.every((c) => CITIES.find((city) => city.id === c.cityId)!.country === country)).toBe(true)
+    expect(own.filter((c) => c.state === 'open').length).toBeGreaterThanOrEqual(2)
+    expect(titles(shown.filter((c) => c.cityId === null))).toEqual(REMOTE_TITLES)
+  })
+
+  it('counts every city of my country, not only mine', () => {
+    expect(filter({ scope: 'country' }, 'san-francisco')).toContain('Serving the Thursday dinner')
+  })
+
+  it('shows only the remote causes where my country has none', () => {
+    expect(filter({ scope: 'country' }, 'tokyo')).toEqual(REMOTE_TITLES)
+  })
+
+  it('combines with the other filters', () => {
+    expect(filter({ scope: 'country', kind: 'skills' }, 'sao-paulo')).toEqual([...REMOTE_TITLES, 'CV clinic for newcomers'])
+    expect(filter({ scope: 'country', place: 'mine' }, 'chicago')).toEqual(['Serving the Thursday dinner'])
+  })
+
+  it('shows a cause I propose in my country at once, and one elsewhere only everywhere', () => {
+    const mine = (id: string, cityId: string): Cause => ({ ...causes[0], id, cityId })
+    const all = [...causes, mine('here', 'lima'), mine('there', 'tokyo')]
+    const ids = (scope: Filters['scope']) => filterCauses(all, { ...NO_FILTERS, scope }, INSTITUTIONS, 'lima').map((c) => c.id)
+    expect(ids('country')).toContain('here')
+    expect(ids('country')).not.toContain('there')
+    expect(ids('everywhere')).toEqual(expect.arrayContaining(['here', 'there']))
+  })
+})
 
 describe('filters', () => {
-  it('keeps everything with no filter', () => {
+  it('keeps everything everywhere, with no other filter', () => {
     expect(filter({})).toHaveLength(causes.length)
   })
 
   it('filters by kind of help', () => {
-    const things = filterCauses(causes, { ...NO_FILTERS, kind: 'things' }, INSTITUTIONS, 'lisbon')
+    const things = filterCauses(causes, { ...EVERYWHERE, kind: 'things' }, INSTITUTIONS, 'lisbon')
     expect(things.length).toBeGreaterThan(0)
     expect(things.every((c) => c.kind === 'things')).toBe(true)
   })
 
   it('filters by who the institution helps', () => {
-    expect(filter({ helps: 'older-people' })).toEqual(['A winter walk and fika', 'Video-call lessons'])
+    expect(filter({ helps: 'older-people' })).toEqual(['A winter walk and fika', 'Video-call lessons', 'A Sunday of songs and stories'])
   })
 
   it('filters by my city, remote or anywhere', () => {
     expect(filter({ place: 'mine' })).toEqual(['Maths homework afternoons', 'A morning at the science museum'])
-    expect(filter({ place: 'remote' })).toEqual(['English conversation by video', 'A website for the reading room'])
+    expect(filter({ place: 'remote' })).toEqual(REMOTE_TITLES)
     expect(filter({ place: 'mine' }, 'tokyo')).toEqual([])
   })
 
@@ -51,13 +91,17 @@ describe('order', () => {
     expect(open.every((c) => c.state === 'open')).toBe(true)
     expect(open.map((c) => c.date)).toEqual(open.map((c) => c.date).sort())
     expect(titles(open).slice(0, 2)).toEqual(['Saturday community kitchen', 'English conversation by video'])
-    expect(apart.map((c) => c.state)).toEqual(['full', 'full', 'done', 'done', 'done', 'done'])
+    expect(apart.map((c) => c.state)).toEqual(['full', 'full', 'done', 'done', 'done', 'done', 'done', 'done', 'done', 'done'])
     expect(titles(apart)).toEqual([
       'Winter coats for families',
       'A morning at the science museum',
       'Sleeping bag sorting evening',
+      'Welcome kits for new homes',
       'Video-call lessons',
+      'Football boots for the league',
       'Cooking on a tight budget',
+      'Painting the kitchen',
+      'Tax help for shelter guests',
       'Timber for classroom ramps',
     ])
   })

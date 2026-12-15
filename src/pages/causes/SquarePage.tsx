@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Ticker } from '../../touches/Ticker'
 import { Button } from '../../ui/Button'
 import { Chip } from '../../ui/Chip'
@@ -7,6 +7,7 @@ import { Drawer } from '../../ui/Drawer'
 import { toast } from '../../ui/toast'
 import { HELP_KINDS, HELPED } from '../../world/catalog'
 import { COMPANY_NAME } from '../../world/company'
+import { DEMO } from '../../world/demo'
 import { useWorld } from '../../world/store'
 import type { HelpedId } from '../../world/types'
 import { filterCauses, NO_FILTERS, orderBoard, type Filters, type Place } from './board'
@@ -25,6 +26,7 @@ export function SquarePage() {
   const cities = useWorld((s) => s.cities)
   const me = useWorld((s) => s.me)!
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
 
   const causeId = params.get('cause')
@@ -46,7 +48,11 @@ export function SquarePage() {
 
   const filtered = filters.kind !== NO_FILTERS.kind || filters.helps !== NO_FILTERS.helps || filters.place !== NO_FILTERS.place
   const { open, apart } = orderBoard(filterCauses(causes, filters, institutions, me.cityId))
-  const myCity = cities.find((c) => c.id === me.cityId)!.name
+  const { name: myCity, country: myCountry } = cities.find((c) => c.id === me.cityId)!
+  // Remote causes do not count: they are shown everywhere.
+  const nothingInMyCountry =
+    filters.scope === 'country' &&
+    !filterCauses(causes, NO_FILTERS, institutions, me.cityId).some((c) => c.cityId !== null && c.state === 'open')
   const places: [Place, string][] = [
     ['anywhere', 'Anywhere'],
     ['mine', `In ${myCity}`],
@@ -91,6 +97,14 @@ export function SquarePage() {
       <Ticker />
 
       <section className={styles.filters} aria-label="Filter causes">
+        <div role="group" aria-label="Country" className={styles.chips}>
+          <Chip
+            label={`My country (${myCountry})`}
+            selected={filters.scope === 'country'}
+            onClick={() => setFilters({ ...filters, scope: 'country' })}
+          />
+          <Chip label="Everywhere" selected={filters.scope === 'everywhere'} onClick={() => setFilters({ ...filters, scope: 'everywhere' })} />
+        </div>
         <div role="group" aria-label="Kind of help" className={styles.chips}>
           <Chip label="Any help" selected={filters.kind === 'all'} onClick={() => setFilters({ ...filters, kind: 'all' })} />
           {HELP_KINDS.map((k) => (
@@ -128,7 +142,27 @@ export function SquarePage() {
         <h2 id="open-title" className={styles.sectionTitle}>
           Needing support <span className={styles.count}>{open.length}</span>
         </h2>
-        {open.length > 0 ? (
+        {nothingInMyCountry ? (
+          <>
+            <div className={styles.empty}>
+              <p>
+                <span aria-hidden="true">🌱 </span>
+                Nothing is open in {myCountry} yet. You can help anywhere in the world, or be the first to propose a cause
+                here.
+              </p>
+              <div className={styles.emptyActions}>
+                <Button variant="secondary" onClick={() => setFilters({ ...filters, scope: 'everywhere' })}>
+                  See everywhere
+                </Button>
+                <Button variant="secondary" onClick={() => navigate(`/world${DEMO ? '?demo' : ''}`)}>
+                  Open the World Map
+                </Button>
+                <Button onClick={() => go({ cause: null, propose: '' })}>Propose a cause</Button>
+              </div>
+            </div>
+            {open.length > 0 && cards(open)}
+          </>
+        ) : open.length > 0 ? (
           cards(open)
         ) : (
           <div className={styles.empty}>
@@ -141,7 +175,7 @@ export function SquarePage() {
             </p>
             <div className={styles.emptyActions}>
               {filtered && (
-                <Button variant="secondary" onClick={() => setFilters(NO_FILTERS)}>
+                <Button variant="secondary" onClick={() => setFilters({ ...NO_FILTERS, scope: filters.scope })}>
                   Clear the filters
                 </Button>
               )}

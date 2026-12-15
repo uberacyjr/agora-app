@@ -9,10 +9,14 @@ const DAY = 24 * 60 * 60 * 1000
 // a restarted world.
 const START = Math.floor(Date.now() / DAY) * DAY - DAY + Date.UTC(1970, 0, 1, 13, 58, 20)
 
-/** Coworkers who support a cause right after the presenter joins: [seconds later, person, cause]. */
+/**
+ * Coworkers who support a cause right after the presenter joins: [seconds later, person, cause]. One in São Paulo, where
+ * the README's presenter is, one remote; neither is the cause the presenter supports, or a slower take would change who
+ * comes first.
+ */
 const ON_JOIN: [number, string, string][] = [
-  [3, 'p28', 'c6'],
-  [8, 'p9', 'c2'],
+  [3, 'p28', 'c16'],
+  [8, 'p9', 'c4'],
 ]
 /** Seconds until a coworker joins the cause the presenter supported, or proposed. */
 const ANSWER_IN = 3
@@ -69,6 +73,14 @@ export function startDemo() {
   }
 
   useWorld.getState().setSpeed(SPEED)
+  // Marking done closes the cause to newcomers, so the coworker still to come joins it first, before it closes.
+  const { markDone } = useWorld.getState()
+  useWorld.setState({
+    markDone: (causeId, achieved) => {
+      flush()
+      markDone(causeId, achieved)
+    },
+  })
   useWorld.subscribe((s, prev) => {
     // The clock brings no coworkers: a new world, or a cause I propose, would schedule one.
     if (s.nextSupportAt !== Infinity) useWorld.setState({ nextSupportAt: Infinity })

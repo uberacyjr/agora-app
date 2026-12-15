@@ -111,3 +111,7 @@
   justify-content: center;
   gap: var(--space-3);
 }
+
+.empty + .cards {
+  margin-top: var(--space-4);
+}

@@ -97,22 +97,8 @@
 
 .person {
   display: flex;
+  align-items: center;
   gap: var(--space-3);
-}
-
-.status {
-  margin-left: var(--space-2);
-  font-size: var(--text-sm);
-}
-
-.mood {
-  margin-left: var(--space-2);
-  color: var(--night-muted);
-  font-size: var(--text-sm);
-}
-
-.task {
-  color: var(--night-muted);
 }
 
 /* Phones: along the bottom, so part of the map stays in view. */

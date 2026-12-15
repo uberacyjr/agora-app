@@ -37,9 +37,9 @@ describe('mock world', () => {
     }
   })
 
-  it('has eight institutions in six cities or more, on four continents or more, helping every kind of vulnerable people', () => {
-    expect(INSTITUTIONS.length).toBe(8)
-    expect(new Set(INSTITUTIONS.map((i) => i.id)).size).toBe(8)
+  it('has sixteen institutions in six cities or more, on four continents or more, helping every kind of vulnerable people', () => {
+    expect(INSTITUTIONS.length).toBe(16)
+    expect(new Set(INSTITUTIONS.map((i) => i.id)).size).toBe(16)
     for (const i of INSTITUTIONS) {
       expect(cityIds.has(i.cityId), i.name).toBe(true)
       expect(i.does && i.story, i.name).toBeTruthy()
@@ -50,13 +50,24 @@ describe('mock world', () => {
     expect(new Set(INSTITUTIONS.map((i) => i.helps))).toEqual(new Set(HELPED.map((h) => h.id)))
   })
 
-  it('has fourteen causes: eight open, two full and four done, two of them remote, of every kind', () => {
-    expect(causes.length).toBe(14)
-    expect(new Set(causes.map((c) => c.id)).size).toBe(14)
+  it('has twenty-six causes: sixteen open, two full and eight done, two of them remote, of every kind', () => {
+    expect(causes.length).toBe(26)
+    expect(new Set(causes.map((c) => c.id)).size).toBe(26)
     const count = (state: string) => causes.filter((c) => c.state === state).length
-    expect([count('open'), count('full'), count('done')]).toEqual([8, 2, 4])
+    expect([count('open'), count('full'), count('done')]).toEqual([16, 2, 8])
     expect(causes.filter((c) => c.cityId === null).length).toBe(2)
     expect(new Set(causes.map((c) => c.kind))).toEqual(new Set(HELP_KINDS.map((k) => k.id)))
+  })
+
+  it.each(['Brazil', 'Argentina', 'Peru', 'United States'])('has institutions and causes in %s, where coworkers vote', (country) => {
+    const inCountry = (cityId: string | null) => CITIES.find((c) => c.id === cityId)?.country === country
+    const institutions = INSTITUTIONS.filter((i) => inCountry(i.cityId))
+    expect(institutions.length).toBeGreaterThanOrEqual(2)
+    expect(new Set(institutions.map((i) => i.helps)).size).toBe(institutions.length)
+    const own = causes.filter((c) => inCountry(c.cityId))
+    expect(own.filter((c) => c.state === 'open').length).toBeGreaterThanOrEqual(2)
+    expect(own.filter((c) => c.state === 'done').length).toBeGreaterThanOrEqual(1)
+    for (const c of own) expect(institutions.some((i) => i.id === c.institutionId), c.title).toBe(true)
   })
 
   it('gives every cause an existing institution, city or remote, proposer and supporters', () => {
@@ -230,7 +241,7 @@ describe('store', () => {
     expect(world().causes.find((c) => c.id === id)).toBeUndefined()
     useWorld = await reload()
     expect(world().me).toBeNull()
-    expect(world().institutions.length).toBe(8)
+    expect(world().institutions.length).toBe(INSTITUTIONS.length)
     expect(cause(useWorld, 'c2').supporters).not.toContain(ME)
   })
 

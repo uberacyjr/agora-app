@@ -29,13 +29,38 @@ const INSTITUTION_ROWS: InstitutionRow[] = [
   ['saffron-pantry', 'Saffron Pantry', 'hungry', 'mumbai',
     'Monthly food parcels for families whose day work stops in the monsoon',
     'When the rains stop building work, families lose their income overnight. The pantry keeps 300 of them fed until work starts again.'],
+  ['bem-te-vi', 'Lar Bem-te-vi', 'older-people', 'sao-paulo',
+    'Company, music and outings for older people in a care home that few visitors reach',
+    'A nurse began bringing her guitar on Sunday afternoons. Now volunteers come every day, and the 45 residents have a choir that sings at the neighbourhood fair.'],
+  ['ponte-aberta', 'Ponte Aberta', 'refugees', 'rio-de-janeiro',
+    'Portuguese classes, help finding work and a first home for refugees and migrants new to the city',
+    'Three families who had arrived from Venezuela, Haiti and Angola opened their living room to the next newcomers. Today the house welcomes 250 people a year, and most find work within six months.'],
+  ['mate-y-abrigo', 'Mate y Abrigo', 'homeless', 'buenos-aires',
+    'Night walks with hot mate, food and blankets for people sleeping on the streets',
+    'A few friends started walking the avenues at night with a thermos of mate. Now 80 volunteers go out four nights a week and know 300 people by name.'],
+  ['patio-abierto', 'Patio Abierto', 'children', 'buenos-aires',
+    'An after-school club with homework help, football and a hot snack for children of a low-income neighbourhood',
+    'A school caretaker kept the playground open after hours for children with nowhere else to go. Today 90 of them do their homework there and play in the club’s own league.'],
+  ['comedor-las-lomas', 'Comedor Las Lomas', 'hungry', 'lima',
+    'A community kitchen run by mothers that cooks a daily lunch for families in the hillside settlements',
+    'When work dried up, twelve mothers on the hillside pooled what they had and cooked together. The kitchen now serves 200 lunches a day for less than a bus fare.'],
+  ['taller-huellas', 'Taller Huellas', 'disabilities', 'lima',
+    'Therapy, sign language classes and a pottery workshop for young people with disabilities',
+    'A physiotherapist and a deaf potter opened a small workshop together. Today 50 young people with disabilities make and sell ceramics, and their families learn sign language there.'],
+  ['stoop-light', 'Stoop Light Shelter', 'homeless', 'new-york',
+    'A night shelter with beds, showers and a caseworker who helps people find a home',
+    'A church basement opened its doors during a blizzard and never closed them. Now 60 people sleep there every night, and last year 85 of them moved into a home of their own.'],
+  ['southside-supper', 'Southside Supper Table', 'hungry', 'chicago',
+    'A free dinner three nights a week and a grocery shelf for families who run short before payday',
+    'A retired cook started serving dinner from a church kitchen to twenty neighbours. Ten years on, 250 people eat there every week, and nobody is asked why they came.'],
 ]
 
 type Contact = Required<Pick<Institution, 'address' | 'state' | 'phone' | 'email'>>
 
 // Sample contacts, all fictional so nobody reaches a real stranger: invented streets, emails on the reserved
-// example.org domain, and phones that cannot ring anyone. Canada uses the fictional 555-01xx range; elsewhere the
-// country code is followed by a subscriber number of zeros ending in 1xx, which no numbering plan assigns.
+// example.org domain, and phones that cannot ring anyone. Canada and the United States use the fictional 555-01xx
+// range; elsewhere the country code is followed by a subscriber number of zeros ending in 1xx, which no numbering plan
+// assigns.
 const CONTACTS: Record<string, Contact> = {
   'farolim': { address: 'Rua do Farol Pequeno 12', state: 'Lisbon District', phone: '+351 000 000 101', email: 'hello@farolim.example.org' },
   'silverbirch': { address: 'Björkallén 7', state: 'Stockholm County', phone: '+46 000 000 102', email: 'hello@silverbirch.example.org' },
@@ -45,6 +70,14 @@ const CONTACTS: Record<string, Contact> = {
   'olla-vecina': { address: 'Calle de la Olla 45', state: 'Bogotá, Capital District', phone: '+57 000 000 106', email: 'hello@olla-vecina.example.org' },
   'bamboo-ladder': { address: '9 Kawayan Street', state: 'Metro Manila', phone: '+63 000 000 107', email: 'hello@bamboo-ladder.example.org' },
   'saffron-pantry': { address: '31 Kesar Galli', state: 'Maharashtra', phone: '+91 000 000 108', email: 'hello@saffron-pantry.example.org' },
+  'bem-te-vi': { address: 'Rua do Coreto Azul 210', state: 'São Paulo State', phone: '+55 000 000 110', email: 'hello@bem-te-vi.example.org' },
+  'ponte-aberta': { address: 'Travessa da Ponte Aberta 77', state: 'Rio de Janeiro State', phone: '+55 000 000 111', email: 'hello@ponte-aberta.example.org' },
+  'mate-y-abrigo': { address: 'Calle del Mate Cocido 1450', state: 'Autonomous City of Buenos Aires', phone: '+54 000 000 112', email: 'hello@mate-y-abrigo.example.org' },
+  'patio-abierto': { address: 'Pasaje del Patio Abierto 320', state: 'Autonomous City of Buenos Aires', phone: '+54 000 000 113', email: 'hello@patio-abierto.example.org' },
+  'comedor-las-lomas': { address: 'Jirón Las Lomas Altas 88', state: 'Lima Province', phone: '+51 000 000 114', email: 'hello@comedor-las-lomas.example.org' },
+  'taller-huellas': { address: 'Calle Huellas de Barro 12', state: 'Lima Province', phone: '+51 000 000 115', email: 'hello@taller-huellas.example.org' },
+  'stoop-light': { address: '47 Hollow Pine Street', state: 'New York', phone: '+1 212-555-0116', email: 'hello@stoop-light.example.org' },
+  'southside-supper': { address: '812 Larkspur Avenue', state: 'Illinois', phone: '+1 312-555-0117', email: 'hello@southside-supper.example.org' },
 }
 
 export const INSTITUTIONS: Institution[] = INSTITUTION_ROWS.map(([id, name, helps, cityId, does, story]) => ({
@@ -103,6 +136,43 @@ const CAUSE_ROWS: CauseRow[] = [
   ['olla-vecina', 'Cooking on a tight budget',
     'Four people who know cooking or nutrition to run a workshop on feeding a family of five well for little money.',
     'bogota', -30, 'skills', 4, 26, 4, 'done', '35 parents went home with a month of cheap, healthy recipes.'],
+  // Where the coworkers who vote are: Brazil, Argentina, Peru and the United States. New rows go last, so ids stay.
+  ['bem-te-vi', 'A Sunday of songs and stories',
+    'Ten people to spend a Sunday afternoon with the residents, singing old sambas, playing dominoes and listening to their stories, so nobody spends the day alone.',
+    'sao-paulo', 11, 'hands', 10, 22, 3, 'open'],
+  ['ponte-aberta', 'CV clinic for newcomers',
+    'Six people who hire or work in HR to help refugees write a CV in Portuguese and practise a job interview, one afternoon at the house.',
+    'rio-de-janeiro', 8, 'skills', 6, 38, 2, 'open'],
+  ['ponte-aberta', 'Welcome kits for new homes',
+    'Eight people to collect bedding, towels and kitchen basics for 40 families moving into their first home in the city.',
+    'rio-de-janeiro', -18, 'things', 8, 12, 8, 'done', '40 families moved into their first home with everything they needed to start.'],
+  ['mate-y-abrigo', 'Sleeping mats for the night walks',
+    'Fifteen people to collect 150 sleeping mats and blankets, so the people met on the night walks can sleep off the cold pavement.',
+    'buenos-aires', 18, 'things', 15, 44, 5, 'open'],
+  ['patio-abierto', 'Reading buddies after school',
+    'Eight people to read with children aged 6 to 8 twice a month, so those who struggle with reading catch up with their class.',
+    'buenos-aires', 10, 'hands', 8, 9, 2, 'open'],
+  ['patio-abierto', 'Football boots for the league',
+    'Six people to collect 60 pairs of football boots in children’s sizes, so every player in the club’s league has their own.',
+    'buenos-aires', -25, 'things', 6, 51, 6, 'done', 'All 60 players started the season in their own boots.'],
+  ['comedor-las-lomas', 'Stocking the kitchen pantry',
+    'Twelve people to gather rice, beans, oil and tinned fish for a month of lunches, so the kitchen never has to turn a family away.',
+    'lima', 13, 'things', 12, 27, 4, 'open'],
+  ['taller-huellas', 'An online shop for the ceramics',
+    'Three people who know online shops or photography to photograph the workshop’s ceramics and set up a simple shop, so the young potters can sell beyond the neighbourhood.',
+    'lima', 21, 'skills', 3, 36, 1, 'open'],
+  ['comedor-las-lomas', 'Painting the kitchen',
+    'Ten people to paint the kitchen and dining room and mend the tables in one Saturday.',
+    'lima', -35, 'hands', 10, 3, 10, 'done', 'The kitchen reopened bright and clean, with 12 mended tables.'],
+  ['stoop-light', 'Interview clothes closet',
+    'Ten people to collect 100 clean suits, shirts and shoes, so shelter guests can dress well for job interviews.',
+    'new-york', 15, 'things', 10, 47, 3, 'open'],
+  ['southside-supper', 'Serving the Thursday dinner',
+    'Eight people to set tables, serve and wash up at the Thursday dinner for 90 neighbours.',
+    'chicago', 9, 'hands', 8, 29, 2, 'open'],
+  ['stoop-light', 'Tax help for shelter guests',
+    'Four people who know taxes to help guests file their returns and claim the credits they are owed.',
+    'new-york', -40, 'skills', 4, 55, 4, 'done', '32 guests filed their returns and got back $41,000 in credits.'],
 ]
 
 const DAY = 24 * 60 * 60 * 1000

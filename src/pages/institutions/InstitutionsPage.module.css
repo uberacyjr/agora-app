@@ -136,3 +136,22 @@
 .contact a {
   color: var(--navy);
 }
+
+.none {
+  padding: var(--space-5);
+  border: 1px dashed var(--stone);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.noneActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.noneActions .back {
+  margin: 0;
+}

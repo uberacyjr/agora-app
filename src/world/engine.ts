@@ -1,10 +1,12 @@
-import { MOODS } from './catalog'
 import { CITIES } from './data/cities'
+import { INSTITUTIONS, sampleCauses } from './data/giving'
 import { PEOPLE } from './data/people'
-import { statusIn, withStatus } from './status'
-import type { ActivityEvent, City, MoodId, Person, StatusId, ZoneId } from './types'
+import type { ActivityEvent, Cause, City, Institution, Person } from './types'
 
-/** Pure simulation core: same seed + same sequence of `advance` calls = same world. */
+/** My id, wherever a person's id is expected. */
+export const ME = 'me'
+
+/** Pure simulation core: same seed + same sequence of `advance` calls and of my actions = same world. */
 export interface SimState {
   seed: number
   /** Simulation time, ms epoch. Starts at the real time and runs `speed` times faster. */
@@ -13,25 +15,27 @@ export interface SimState {
   cities: City[]
   /** Sum of every city's live count. */
   globalCount: number
+  institutions: Institution[]
+  causes: Cause[]
   /** Newest first, capped at EVENTS_CAP. */
   events: ActivityEvent[]
   rng: number
   nextEventId: number
-  nextStatusAt: number
-  nextMoodAt: number
+  nextSupportAt: number
   nextDriftAt: number
 }
+
+/** What I can do; the store keeps the list, so a reload replays it over a new world. */
+export type MyAction =
+  | { type: 'propose'; cause: Cause; institution?: Institution }
+  | { type: 'support' | 'unsupport'; causeId: string }
+  | { type: 'done'; causeId: string; achieved: string }
 
 export const EVENTS_CAP = 50
 
 const SECOND = 1000
-const STATUS_EVERY: [number, number] = [5 * SECOND, 15 * SECOND]
-const MOOD_EVERY: [number, number] = [15 * SECOND, 40 * SECOND]
+const SUPPORT_EVERY: [number, number] = [45 * SECOND, 180 * SECOND]
 const DRIFT_EVERY = 3 * SECOND
-/** The share of people with each status, at any moment. */
-const STATUS_WEIGHTS: Record<StatusId, number> = { working: 46, busy: 13, coffee: 10, break: 17, away: 14 }
-const BREAK_ZONES: ZoneId[] = ['garden', 'hearth']
-const SQUARE_ZONES: ZoneId[] = ['focus-hall', 'cafe', 'garden', 'hearth']
 
 /** mulberry32, with its state kept in SimState so runs can be replayed. */
 function makeRng(state: number) {
@@ -47,12 +51,6 @@ function makeRng(state: number) {
     next,
     between: ([min, max]: [number, number]) => min + next() * (max - min),
     pick: <T,>(items: readonly T[]) => items[Math.floor(next() * items.length)],
-    weighted: <T extends string>(weights: Record<T, number>) => {
-      const entries = Object.entries(weights) as [T, number][]
-      let r = next() * entries.reduce((sum, [, w]) => sum + w, 0)
-      for (const [k, w] of entries) if ((r -= w) < 0) return k
-      return entries[entries.length - 1][0]
-    },
     get state() {
       return a
     },
@@ -92,31 +90,44 @@ function drift(cities: City[], clock: number, rng: Rng): City[] {
 
 const total = (cities: City[]) => cities.reduce((sum, c) => sum + c.count, 0)
 
-/** Picks someone, favouring my square so it stays lively. */
-function pickPerson(people: Person[], rng: Rng) {
-  const pool = rng.next() < 0.7 ? people.filter((p) => p.inMySquare) : people
-  return rng.pick(pool)
+/** The cause with one more supporter; unchanged when it is not open or they already support it. */
+function supported(cause: Cause, personId: string): Cause {
+  if (cause.state !== 'open' || cause.supporters.includes(personId)) return cause
+  const supporters = [...cause.supporters, personId]
+  return { ...cause, supporters, state: supporters.length === cause.needed ? 'full' : 'open' }
 }
 
-/** A coworker with a new status; their time in the zone goes on when it doesn't move them. */
-export function changeStatus(person: Person, status: StatusId, at: number, zone?: ZoneId): Person {
-  const next = withStatus(person, status, zone)
-  return next.zone === person.zone ? next : { ...next, zoneSince: at }
+function changed(cause: Cause, action: Exclude<MyAction, { type: 'propose' }>): Cause {
+  switch (action.type) {
+    case 'support':
+      return supported(cause, ME)
+    case 'unsupport':
+      if (cause.state === 'done' || !cause.supporters.includes(ME)) return cause
+      return { ...cause, supporters: cause.supporters.filter((id) => id !== ME), state: 'open' }
+    case 'done':
+      if (cause.state === 'done' || cause.proposedBy !== ME) return cause
+      return { ...cause, state: 'done', achieved: action.achieved }
+  }
+}
+
+/** Applies one of my actions; returns `state` itself when the action is not allowed. */
+export function apply<T extends SimState>(state: T, action: MyAction): T {
+  if (action.type === 'propose') {
+    const { cause, institution } = action
+    return {
+      ...state,
+      institutions: institution ? [...state.institutions, institution] : state.institutions,
+      causes: [...state.causes, cause],
+    }
+  }
+  const cause = state.causes.find((c) => c.id === action.causeId)
+  const next = cause && changed(cause, action)
+  if (!cause || next === cause) return state
+  return { ...state, causes: state.causes.map((c) => (c === cause ? next! : c)) }
 }
 
 export function createSim(seed: number, now: number): SimState {
   const rng = makeRng(seed)
-  const people: Person[] = PEOPLE.map((p) => {
-    const since = now - Math.floor(rng.next() * 90 * 60 * SECOND)
-    return withStatus({ ...p, status: 'away', zone: 'away', zoneSince: since }, rng.weighted(STATUS_WEIGHTS), rng.pick(BREAK_ZONES))
-  })
-  // Each of the four zones starts with someone from my square in it.
-  const square = people.filter((p) => p.inMySquare)
-  const offset = Math.floor(rng.next() * square.length)
-  SQUARE_ZONES.forEach((zone, i) => {
-    const person = square[(offset + i) % square.length]
-    Object.assign(person, withStatus(person, statusIn(zone), zone))
-  })
   const cities = CITIES.map((c) => ({
     ...c,
     count: Math.round(c.baseCount * activity(localHour(now, c.timezone)) * rng.between([0.9, 1.1])),
@@ -124,13 +135,14 @@ export function createSim(seed: number, now: number): SimState {
   return {
     seed,
     clock: now,
-    people,
+    people: PEOPLE,
     cities,
     globalCount: total(cities),
+    institutions: INSTITUTIONS,
+    causes: sampleCauses(now),
     events: [],
     nextEventId: 1,
-    nextStatusAt: now + rng.between(STATUS_EVERY),
-    nextMoodAt: now + rng.between(MOOD_EVERY),
+    nextSupportAt: now + rng.between(SUPPORT_EVERY),
     nextDriftAt: now + DRIFT_EVERY,
     rng: rng.state,
   }
@@ -140,36 +152,25 @@ export function createSim(seed: number, now: number): SimState {
 export function advance(state: SimState, ms: number): SimState {
   const rng = makeRng(state.rng)
   const end = state.clock + ms
-  let { people, cities, events, nextEventId, nextStatusAt, nextMoodAt, nextDriftAt } = state
+  let { cities, causes, events, nextEventId, nextSupportAt, nextDriftAt } = state
   const newEvents: ActivityEvent[] = []
 
-  const replace = (person: Person) => {
-    people = people.map((p) => (p.id === person.id ? person : p))
-  }
-
   for (;;) {
-    const at = Math.min(nextStatusAt, nextMoodAt, nextDriftAt)
+    const at = Math.min(nextSupportAt, nextDriftAt)
     if (at > end) break
     if (at === nextDriftAt) {
       cities = drift(cities, at, rng)
       nextDriftAt += DRIFT_EVERY
-    } else if (at === nextStatusAt) {
-      let person: Person
-      let status: StatusId
-      // Draws both again when nothing would change: that is what keeps the mix at STATUS_WEIGHTS over time.
-      do {
-        person = pickPerson(people, rng)
-        status = rng.weighted(STATUS_WEIGHTS)
-      } while (status === person.status)
-      replace(changeStatus(person, status, at, rng.pick(BREAK_ZONES)))
-      newEvents.push({ id: nextEventId++, at, personId: person.id, type: 'status', from: person.status, status })
-      nextStatusAt += rng.between(STATUS_EVERY)
     } else {
-      const person = pickPerson(people, rng)
-      const mood: MoodId = rng.pick(MOODS.filter((m) => m.id !== person.mood)).id
-      replace({ ...person, mood })
-      newEvents.push({ id: nextEventId++, at, personId: person.id, type: 'mood', mood })
-      nextMoodAt += rng.between(MOOD_EVERY)
+      // A coworker supports an open cause, but never takes its last place: that one is left for people.
+      const roomy = causes.filter((c) => c.state === 'open' && c.supporters.length < c.needed - 1)
+      if (roomy.length) {
+        const cause = rng.pick(roomy)
+        const person = rng.pick(state.people.filter((p) => !cause.supporters.includes(p.id)))
+        causes = causes.map((c) => (c === cause ? supported(c, person.id) : c))
+        newEvents.push({ id: nextEventId++, at, type: 'support', personId: person.id, causeId: cause.id })
+      }
+      nextSupportAt += rng.between(SUPPORT_EVERY)
     }
   }
 
@@ -177,13 +178,12 @@ export function advance(state: SimState, ms: number): SimState {
   return {
     ...state,
     clock: end,
-    people,
     cities,
     globalCount: cities === state.cities ? state.globalCount : total(cities),
+    causes,
     events,
     nextEventId,
-    nextStatusAt,
-    nextMoodAt,
+    nextSupportAt,
     nextDriftAt,
     rng: rng.state,
   }

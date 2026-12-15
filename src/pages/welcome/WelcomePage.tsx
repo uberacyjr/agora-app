@@ -1,16 +1,13 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Avatar } from '../../ui/Avatar'
 import { Button } from '../../ui/Button'
 import { Card } from '../../ui/Card'
-import { Chip } from '../../ui/Chip'
-import { TenureBadge } from '../../ui/TenureBadge'
-import { AVATAR_COLORS, AVATAR_FACES, HOBBIES } from '../../world/catalog'
+import { AVATAR_COLORS, AVATAR_FACES } from '../../world/catalog'
 import { COMPANY_NAME } from '../../world/company'
 import { PEOPLE } from '../../world/data/people'
 import { useWorld } from '../../world/store'
-import type { HobbyId } from '../../world/types'
 import { CityPicker } from './CityPicker'
-import { MAX_HOBBIES, problemWith, STEPS, type Draft, type Step } from './onboarding'
+import { problemWith, STEPS, type Draft, type Step } from './onboarding'
 import styles from './WelcomePage.module.css'
 
 const AVATARS = (
@@ -33,28 +30,10 @@ const AVATARS = (
   spec: { face: AVATAR_FACES[face], color: AVATAR_COLORS[i % AVATAR_COLORS.length] },
 }))
 
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-]
-const THIS_YEAR = new Date().getFullYear()
-const YEARS = Array.from({ length: 50 }, (_, i) => THIS_YEAR - i)
-
-const TASK_MAX = 80
-const TASK_IDEAS = [
-  'Saying hello to everyone',
-  'Sketching ideas over a coffee',
-  'Untangling a curious little bug',
-  'Preparing a workshop with friends',
-]
-
 const HINTS: Record<Step, string> = {
   name: 'The name your coworkers use for you is perfect.',
   avatar: 'This is how coworkers will spot you in the square.',
   city: 'It will light up on the map, next to everyone else’s.',
-  joined: 'You’ll wear a small badge for the time you’ve shared with us.',
-  task: 'A few words, so people know what’s on your mind. You can leave it empty.',
-  hobbies: `They help coworkers find what you have in common. Pick up to ${MAX_HOBBIES}, or none at all.`,
 }
 
 export function WelcomePage() {
@@ -67,33 +46,22 @@ export function WelcomePage() {
     avatar: AVATARS[0].spec,
     cityQuery: '',
     cityId: null,
-    month: null,
-    year: null,
-    task: '',
-    hobbies: [],
   })
-  const taskInput = useRef<HTMLInputElement>(null)
 
   if (stepIndex < 0) return <Intro onStart={() => setStepIndex(0)} />
 
   const step = STEPS[stepIndex]
   const isLast = stepIndex === STEPS.length - 1
-  const { month, year } = draft
   const name = draft.name.trim()
   const titles: Record<Step, string> = {
     name: 'What should we call you?',
     avatar: `Lovely to meet you, ${name}. Which one feels like you?`,
     city: 'Where in the world are you?',
-    joined: `When did you join ${COMPANY_NAME}?`,
-    task: 'What are you working on today?',
-    hobbies: 'And what do you love doing?',
   }
 
   const update = (changes: Partial<Draft>) => {
-    const next = { ...draft, ...changes }
-    setDraft(next)
-    // A future month is answered right away, in place of the badge; the rest waits for Continue.
-    setMessage(step === 'joined' && next.month && next.year ? problemWith(step, next) : null)
+    setDraft({ ...draft, ...changes })
+    setMessage(null)
   }
 
   const goTo = (index: number) => {
@@ -109,23 +77,10 @@ export function WelcomePage() {
       e.currentTarget.querySelector<HTMLElement>('input, select')?.focus()
     } else if (isLast) {
       // With a profile stored, the /welcome route sends the visitor to /square.
-      setProfile({
-        name,
-        avatar: draft.avatar,
-        cityId: draft.cityId!,
-        task: draft.task.trim(),
-        hobbies: draft.hobbies,
-        joined: { month: month!, year: year! },
-      })
+      setProfile({ name, avatar: draft.avatar, cityId: draft.cityId! })
     } else {
       goTo(stepIndex + 1)
     }
-  }
-
-  const toggleHobby = (id: HobbyId) => {
-    if (draft.hobbies.includes(id)) update({ hobbies: draft.hobbies.filter((h) => h !== id) })
-    else if (draft.hobbies.length < MAX_HOBBIES) update({ hobbies: [...draft.hobbies, id] })
-    else setMessage(`The limit is ${MAX_HOBBIES}. Let one go if you’d like to add another.`)
   }
 
   const describedBy = 'step-hint step-message'
@@ -189,107 +144,6 @@ export function WelcomePage() {
               invalid={message !== null}
               onChange={(cityQuery, cityId) => update({ cityQuery, cityId })}
             />
-          )}
-
-          {step === 'joined' && (
-            <>
-              <div className={styles.dates}>
-                <select
-                  className={styles.input}
-                  aria-label="Month you joined"
-                  aria-describedby={describedBy}
-                  aria-invalid={message !== null}
-                  autoFocus
-                  value={month ?? ''}
-                  onChange={(e) => update({ month: Number(e.target.value) })}
-                >
-                  <option value="" disabled>
-                    Month
-                  </option>
-                  {MONTHS.map((label, i) => (
-                    <option key={label} value={i + 1}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  className={styles.input}
-                  aria-label="Year you joined"
-                  aria-describedby={describedBy}
-                  aria-invalid={message !== null}
-                  value={year ?? ''}
-                  onChange={(e) => update({ year: Number(e.target.value) })}
-                >
-                  <option value="" disabled>
-                    Year
-                  </option>
-                  {YEARS.map((y) => (
-                    <option key={y}>{y}</option>
-                  ))}
-                </select>
-              </div>
-              <p className={styles.note} role="status">
-                {month && year && !problemWith(step, draft) && (
-                  <>
-                    Your badge: <TenureBadge joined={{ month, year }} />
-                  </>
-                )}
-              </p>
-            </>
-          )}
-
-          {step === 'task' && (
-            <>
-              <input
-                ref={taskInput}
-                className={styles.input}
-                aria-labelledby="step-title"
-                aria-describedby="step-hint"
-                autoComplete="off"
-                autoFocus
-                maxLength={TASK_MAX}
-                value={draft.task}
-                onChange={(e) => update({ task: e.target.value })}
-              />
-              <p className={styles.count}>
-                {draft.task.length}/{TASK_MAX}
-              </p>
-              <div className={styles.chips} role="group" aria-label="A few ideas">
-                {TASK_IDEAS.map((idea) => (
-                  <Chip
-                    key={idea}
-                    label={idea}
-                    selected={draft.task === idea}
-                    onClick={() => {
-                      update({ task: idea })
-                      taskInput.current?.focus()
-                    }}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-
-          {step === 'hobbies' && (
-            <>
-              {/* Checkboxes rather than toggle buttons: Space picks and Enter finishes from any of them. */}
-              <div className={styles.chips} role="group" aria-labelledby="step-title" aria-describedby={describedBy}>
-                {HOBBIES.map((h, i) => (
-                  <label key={h.id} className={styles.option}>
-                    <input
-                      type="checkbox"
-                      autoFocus={i === 0}
-                      checked={draft.hobbies.includes(h.id)}
-                      onChange={() => toggleHobby(h.id)}
-                    />
-                    <Chip label={h.label} emoji={h.emoji} selected={draft.hobbies.includes(h.id)} />
-                  </label>
-                ))}
-              </div>
-              <p className={styles.count}>
-                {draft.hobbies.length} of {MAX_HOBBIES} · Space to pick, Enter to step in
-              </p>
-            </>
           )}
 
           <p id="step-message" role="alert" className={styles.message}>

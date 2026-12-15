@@ -3,79 +3,18 @@
  * through `useWorld` (src/world/store.ts); see the README section "The shared world".
  */
 
-export type HobbyId =
-  | 'hiking' | 'cooking' | 'guitar' | 'reading' | 'yoga' | 'gardening'
-  | 'board-games' | 'photography' | 'running' | 'painting' | 'video-games' | 'baking'
-  | 'cycling' | 'chess' | 'knitting' | 'climbing' | 'travel' | 'languages'
-  | 'dancing' | 'film' | 'podcasts' | 'dogs' | 'cats' | 'coffee'
-
-export interface Hobby {
-  id: HobbyId
-  label: string
-  emoji: string
-}
-
-/** The square's four zones, plus `away` (never drawn in the square). A person's status decides their zone. */
-export type ZoneId = 'focus-hall' | 'cafe' | 'garden' | 'hearth' | 'away'
-
-export interface Zone {
-  id: ZoneId
-  label: string
-  /** One-line meaning, shown with the zone's name. */
-  description: string
-  emoji: string
-}
-
-export type StatusId = 'working' | 'busy' | 'coffee' | 'break' | 'away'
-
-/** What someone is up to. It is about presence and wellbeing, never a judgement of their work. */
-export interface Status {
-  id: StatusId
-  label: string
-  emoji: string
-  /** One-line meaning. */
-  description: string
-  /** Where people with this status can be; the first is the default. */
-  zones: ZoneId[]
-}
-
-export type MoodId = 'focused' | 'happy' | 'calm' | 'stretched' | 'tired' | 'chatty'
-
-export interface Mood {
-  id: MoodId
-  label: string
-  emoji: string
-}
-
 /** An avatar is a face emoji on a coloured disc; pick from AVATAR_FACES / AVATAR_COLORS. */
 export interface AvatarSpec {
   face: string
   color: string
 }
 
-/** Month is 1–12. */
-export interface JoinDate {
-  month: number
-  year: number
-}
-
+/** A coworker: anyone can support a cause. */
 export interface Person {
   id: string
   name: string
   avatar: AvatarSpec
   cityId: string
-  /** True for the 20–30 coworkers who share my square. */
-  inMySquare: boolean
-  status: StatusId
-  /** Follows from `status`; on a break it says whether that is in the Garden or at the Hearth. */
-  zone: ZoneId
-  /** Simulation time (ms epoch, see WorldState.clock) when the person entered `zone`. */
-  zoneSince: number
-  /** Missing for me: the profile doesn't ask for it. */
-  mood?: MoodId
-  task: string
-  hobbies: HobbyId[]
-  joined: JoinDate
 }
 
 export interface City {
@@ -93,18 +32,51 @@ export interface City {
   count: number
 }
 
-export type ReactionId = 'wave' | 'coffee' | 'cheer'
+/** The vulnerable people an institution helps; labels in HELPED. */
+export type HelpedId = 'children' | 'older-people' | 'disabilities' | 'refugees' | 'homeless' | 'hungry'
 
-/**
- * status: changed status;
- * reaction: between `personId` and me, `toMe` or from me; reply: `personId` answered my coffee invite.
- */
-export type ActivityDetails = { personId: string } & (
-  | { type: 'status'; from: StatusId; status: StatusId }
-  | { type: 'mood'; mood: MoodId }
-  | { type: 'reaction'; reaction: ReactionId; toMe: boolean }
-  | { type: 'reply'; accepted: boolean }
-)
+/** A nonprofit organisation that helps vulnerable people. */
+export interface Institution {
+  id: string
+  name: string
+  /** What it does, in one line; empty for one proposed by name only. */
+  does: string
+  helps: HelpedId
+  cityId: string
+  /** A short story; empty for one proposed by name only. */
+  story: string
+}
+
+/** Hands: time and presence; Skills: what people know how to do; Things: goods to collect. Labels in HELP_KINDS. */
+export type HelpKind = 'hands' | 'skills' | 'things'
+
+/** Full: every place taken; done: marked as done by whoever proposed it. */
+export type CauseState = 'open' | 'full' | 'done'
+
+/** Something an institution needs; it belongs to the whole company. */
+export interface Cause {
+  id: string
+  institutionId: string
+  title: string
+  description: string
+  /** null when it is remote. */
+  cityId: string | null
+  /** Day it happens, 'YYYY-MM-DD'. */
+  date: string
+  kind: HelpKind
+  /** How many people it needs. */
+  needed: number
+  /** Person id, or ME. */
+  proposedBy: string
+  /** Person ids, and ME; never more than `needed`. */
+  supporters: string[]
+  state: CauseState
+  /** What was achieved, in one line; only when done. */
+  achieved?: string
+}
+
+/** support: a coworker supported a cause. */
+export type ActivityDetails = { type: 'support'; personId: string; causeId: string }
 
 /** `at` is simulation time (ms epoch). */
 export type ActivityEvent = { id: number; at: number } & ActivityDetails
@@ -113,11 +85,4 @@ export interface MyProfile {
   name: string
   avatar: AvatarSpec
   cityId: string
-  task: string
-  /** 0 to 5 hobbies. */
-  hobbies: HobbyId[]
-  joined: JoinDate
-  status: StatusId
-  /** Follows from `status`, as in Person. */
-  zone: ZoneId
 }

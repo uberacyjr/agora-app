@@ -1,104 +1,41 @@
-import { useMemo, useState } from 'react'
 import { Ticker } from '../../touches/Ticker'
-import { statusOf } from '../../world/status'
-import { ME, useWorld } from '../../world/store'
-import type { HobbyId, Person } from '../../world/types'
-import { HobbyHighlight } from './HobbyHighlight'
-import { meAsPerson } from './me'
-import { PersonCard } from './PersonCard'
-import { placeOf, SCENE, sharedHobbies, SQUARE_ZONES } from './square'
-import { SquareAvatar } from './SquareAvatar'
-import { Fountain, SquareIllustration } from './SquareIllustration'
+import { HELP_KINDS } from '../../world/catalog'
+import { useWorld } from '../../world/store'
 import styles from './SquarePage.module.css'
 
-const UNIT = 100 / SCENE.width
-
 export function SquarePage() {
-  const people = useWorld((s) => s.people)
-  const me = useWorld((s) => s.me)!
-  const walkTo = useWorld((s) => s.walkTo)
-  const [openId, setOpenId] = useState<string | null>(null)
-  const [hobby, setHobby] = useState<HobbyId | null>(null)
-
-  const everyone = useMemo(() => [meAsPerson(me), ...people.filter((p) => p.inMySquare)], [me, people])
-  const here = everyone.filter((p) => p.zone !== 'away')
-  const open = everyone.find((p) => p.id === openId)
-  const sharedWithMe = (person: Person) => (person.id === ME ? [] : sharedHobbies(person, me.hobbies))
+  const causes = useWorld((s) => s.causes)
+  const institutions = useWorld((s) => s.institutions)
+  const cities = useWorld((s) => s.cities)
+  const open = causes.filter((c) => c.state !== 'done')
 
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <div>
-          <h1>The Agora Square</h1>
-          <p>
-            {here.length} {here.length === 1 ? 'person is' : 'people are'} here now. Choose a zone to walk there.
-          </p>
-        </div>
-        <HobbyHighlight
-          mine={me.hobbies}
-          chosen={hobby}
-          count={here.filter((p) => hobby && p.hobbies.includes(hobby)).length}
-          onChoose={setHobby}
-        />
+        <h1>The Agora Square</h1>
+        <p>
+          {open.length} {open.length === 1 ? 'cause needs' : 'causes need'} the company’s help.
+        </p>
       </header>
-      <div className={styles.ticker}>
-        <Ticker />
-      </div>
-
-      <div className={styles.scroller}>
-        <div className={styles.scene}>
-          <SquareIllustration />
-          {SQUARE_ZONES.map((zone) => {
-            const count = here.filter((p) => p.zone === zone.id).length
-            return (
-              <button
-                key={zone.id}
-                type="button"
-                className={styles.zone}
-                aria-pressed={me.zone === zone.id}
-                onClick={() => walkTo(zone.id)}
-              >
-                <span className={styles.plate}>
-                  <span className={styles.name}>{zone.label}</span>
-                  <span className={styles.meaning}>{zone.description}</span>
-                  <span className={styles.count}>
-                    {count} {count === 1 ? 'person' : 'people'} here
-                  </span>
-                </span>
-              </button>
-            )
-          })}
-          <Fountain />
-          {everyone.map((person, i) => {
-            const { x, y } = placeOf(i, person.zone)
-            return (
-              <SquareAvatar
-                key={person.id}
-                person={person}
-                x={x * UNIT}
-                y={y * UNIT}
-                affinity={sharedWithMe(person).length > 0}
-                highlighted={hobby ? person.hobbies.includes(hobby) : undefined}
-                onOpen={setOpenId}
-              />
-            )
-          })}
-        </div>
-      </div>
-
-      <p className={styles.legend}>
-        <span>
-          {statusOf('busy').emoji} {statusOf('busy').label}
-        </span>
-        <span>🌱 New to the company</span>
-        {me.hobbies.length > 0 && (
-          <span>
-            <span className={styles.heart}>♥</span> Shares a hobby with you
-          </span>
-        )}
-      </p>
-
-      {open && <PersonCard person={open} shared={sharedWithMe(open)} onClose={() => setOpenId(null)} />}
+      <Ticker />
+      <ul className={styles.causes}>
+        {open.map((cause) => {
+          const kind = HELP_KINDS.find((k) => k.id === cause.kind)!
+          return (
+            <li key={cause.id}>
+              <strong>{cause.title}</strong>
+              <span>
+                {institutions.find((i) => i.id === cause.institutionId)!.name} ·{' '}
+                {cause.cityId ? cities.find((c) => c.id === cause.cityId)!.name : 'Remote'} · {cause.date}
+              </span>
+              <span>
+                {kind.emoji} {kind.label} · {cause.supporters.length} of {cause.needed} people
+                {cause.state === 'full' && ' · Full'}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
     </main>
   )
 }

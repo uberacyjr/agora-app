@@ -129,11 +129,6 @@
   font-size: var(--text-lg);
 }
 
-.dates {
-  display: flex;
-  gap: var(--space-3);
-}
-
 .avatars {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
@@ -141,13 +136,7 @@
   justify-items: center;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-/* A native radio or checkbox, invisible, under the avatar or chip that stands for it. */
+/* A native radio or checkbox, invisible, under the avatar that stands for it. */
 .option {
   position: relative;
   display: inline-flex;
@@ -212,12 +201,6 @@
   gap: var(--space-2);
   min-height: 28px;
   margin: var(--space-4) 0 0;
-}
-
-.count {
-  margin: var(--space-2) 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 .message {

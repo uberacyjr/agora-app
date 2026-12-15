@@ -1,11 +1,14 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { advance, changeStatus, createSim, EVENTS_CAP, type SimState } from './engine'
-import { statusIn, withStatus } from './status'
-import type { ActivityDetails, MyProfile, StatusId, ZoneId } from './types'
+import { advance, apply, createSim, ME, type MyAction, type SimState } from './engine'
+import type { Cause, Institution, MyProfile } from './types'
 
-/** My id, wherever a person's id is expected. */
-export const ME = 'me'
+export { ME }
+
+/** What I give when proposing a cause; the rest is filled in. */
+export type NewCause = Pick<Cause, 'title' | 'description' | 'cityId' | 'date' | 'kind' | 'needed'>
+/** An institution not in the list yet, given by name. */
+export type NewInstitution = Pick<Institution, 'name' | 'helps' | 'cityId'>
 
 export interface WorldState extends SimState {
   paused: boolean
@@ -13,71 +16,81 @@ export interface WorldState extends SimState {
   speed: number
   /** My profile, persisted in localStorage; null until onboarding is done. */
   me: MyProfile | null
+  /** Everything I did, in order, persisted with my profile and replayed over the world on reload. */
+  actions: MyAction[]
   /** Advances the world by `realMs` × speed (no-op when paused). Called by startSimulation. */
   tick: (realMs: number) => void
   setPaused: (paused: boolean) => void
   setSpeed: (speed: number) => void
-  /** Restarts the world from a fixed seed; the same seed replays the same changes. */
+  /** Restarts the world from a fixed seed, with my actions; the same seed replays the same changes. */
   reseed: (seed: number, now?: number) => void
-  /** Records something that just happened between a coworker and me. */
-  addEvent: (details: ActivityDetails) => void
-  /**
-   * Sets the status of anyone, or of `ME`, and with it where they are; the only way to change either.
-   * `zone` chooses the Garden (default) or the Hearth for a break.
-   */
-  setStatus: (personId: string, status: StatusId, zone?: ZoneId) => void
-  /** Walks me to a zone, by giving me the status that goes with it. */
-  walkTo: (zone: ZoneId) => void
-  /** A new profile starts on Coffee, in the Café. */
-  setProfile: (me: Omit<MyProfile, 'status' | 'zone'>) => void
+  /** Proposes a cause for an institution, by id, or for a new one; returns the new cause's id. */
+  proposeCause: (cause: NewCause, institution: string | NewInstitution) => string
+  /** Does nothing when I already support it, or it is full or done. */
+  supportCause: (causeId: string) => void
+  /** A full cause is open again; a done one keeps its supporters. */
+  stopSupporting: (causeId: string) => void
+  /** Only for a cause I proposed. */
+  markDone: (causeId: string, achieved: string) => void
+  setProfile: (me: MyProfile) => void
+  /** Forgets my profile and everything I did. */
   resetProfile: () => void
 }
 
+const replay = <T extends SimState>(state: T, actions: MyAction[]) => actions.reduce(apply, state)
+
 export const useWorld = create<WorldState>()(
   persist(
-    (set, get) => ({
-      ...createSim(Math.floor(Math.random() * 2 ** 31), Date.now()),
-      paused: false,
-      speed: 1,
-      me: null,
-      tick: (realMs) => {
-        const { paused, speed } = get()
-        if (!paused) set(advance(get(), realMs * speed))
-      },
-      setPaused: (paused) => set({ paused }),
-      setSpeed: (speed) => set({ speed }),
-      reseed: (seed, now = Date.now()) => set(createSim(seed, now)),
-      addEvent: (details) =>
-        set((s) => ({
-          events: [{ ...details, id: s.nextEventId, at: s.clock }, ...s.events].slice(0, EVENTS_CAP),
-          nextEventId: s.nextEventId + 1,
-        })),
-      setStatus: (personId, status, zone) => {
-        const { me, people, clock, addEvent } = get()
-        if (personId === ME) {
-          if (me) set({ me: withStatus(me, status, zone) })
-          return
-        }
-        const { status: from } = people.find((p) => p.id === personId)!
-        set({ people: people.map((p) => (p.id === personId ? changeStatus(p, status, clock, zone) : p)) })
-        if (status !== from) addEvent({ type: 'status', personId, from, status })
-      },
-      walkTo: (zone) => {
-        const { me, setStatus } = get()
-        // Busy people are in the Focus Hall already, and stay Busy.
-        if (me?.zone !== zone) setStatus(ME, statusIn(zone), zone)
-      },
-      setProfile: (me) => set({ me: { ...me, status: 'coffee', zone: 'cafe' } }),
-      resetProfile: () => set({ me: null }),
-    }),
+    (set, get) => {
+      /** Records an action only when it changed something. */
+      const act = (action: MyAction) => {
+        const state = get()
+        const next = apply(state, action)
+        if (next !== state) set({ ...next, actions: [...state.actions, action] })
+      }
+      return {
+        ...createSim(Math.floor(Math.random() * 2 ** 31), Date.now()),
+        paused: false,
+        speed: 1,
+        me: null,
+        actions: [],
+        tick: (realMs) => {
+          const { paused, speed } = get()
+          if (!paused) set(advance(get(), realMs * speed))
+        },
+        setPaused: (paused) => set({ paused }),
+        setSpeed: (speed) => set({ speed }),
+        reseed: (seed, now = Date.now()) => set(replay(createSim(seed, now), get().actions)),
+        proposeCause: (cause, institution) => {
+          const n = get().actions.filter((a) => a.type === 'propose').length + 1
+          const added = typeof institution === 'string' ? undefined : { ...institution, id: `my-institution-${n}`, does: '', story: '' }
+          const id = `my-cause-${n}`
+          act({
+            type: 'propose',
+            cause: { ...cause, id, institutionId: added?.id ?? (institution as string), proposedBy: ME, supporters: [], state: 'open' },
+            institution: added,
+          })
+          return id
+        },
+        supportCause: (causeId) => act({ type: 'support', causeId }),
+        stopSupporting: (causeId) => act({ type: 'unsupport', causeId }),
+        markDone: (causeId, achieved) => act({ type: 'done', causeId, achieved }),
+        setProfile: (me) => set({ me }),
+        resetProfile: () => set({ me: null, actions: [], ...createSim(get().seed, Date.now()) }),
+      }
+    },
     {
       name: 'agora-profile',
-      partialize: (state) => ({ me: state.me }),
-      version: 1,
-      // Profiles saved before version 1 have a zone but no status.
+      partialize: (state) => ({ me: state.me, actions: state.actions }),
+      version: 2,
+      // Older profiles also held a join date, a task, hobbies, a status and a place; only these three remain.
       migrate: (saved) => {
-        const { me } = saved as Pick<WorldState, 'me'>
-        return { me: me && withStatus(me, statusIn(me.zone), me.zone) }
+        const { me } = saved as { me: MyProfile | null }
+        return { me: me && { name: me.name, avatar: me.avatar, cityId: me.cityId }, actions: [] }
+      },
+      merge: (saved, current) => {
+        const { me = null, actions = [] } = (saved ?? {}) as Partial<Pick<WorldState, 'me' | 'actions'>>
+        return { ...replay(current, actions), me, actions }
       },
     },
   ),

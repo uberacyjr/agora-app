@@ -4,15 +4,10 @@ import { Button } from '../../ui/Button'
 import { Card } from '../../ui/Card'
 import { Chip } from '../../ui/Chip'
 import { Drawer } from '../../ui/Drawer'
-import { StatusBubble } from '../../ui/StatusBubble'
-import { TenureBadge } from '../../ui/TenureBadge'
 import { toast } from '../../ui/toast'
 import { TopNav } from '../../ui/TopNav'
-import { HOBBIES, MOODS, STATUSES, ZONES } from '../../world/catalog'
-import { statusOf } from '../../world/status'
+import { HELP_KINDS, HELPED } from '../../world/catalog'
 import { useWorld } from '../../world/store'
-import { monthsAgo } from '../../world/tenure'
-import type { ActivityEvent, Person } from '../../world/types'
 import styles from './StyleguidePage.module.css'
 
 const PALETTE = [
@@ -40,7 +35,7 @@ const SAMPLE = { face: '🧑🏽', color: '#e9d9a6' }
 
 export function StyleguidePage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [picked, setPicked] = useState<string[]>(['coffee'])
+  const [picked, setPicked] = useState<string[]>(['hands'])
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
 
   return (
@@ -81,7 +76,7 @@ export function StyleguidePage() {
             <Button variant="secondary" onClick={() => setDrawerOpen(true)}>
               Open drawer
             </Button>
-            <Button variant="secondary" onClick={() => toast('Mei waved at you', '👋')}>
+            <Button variant="secondary" onClick={() => toast('Thank you for supporting this cause', '💛')}>
               Show toast
             </Button>
           </div>
@@ -90,39 +85,28 @@ export function StyleguidePage() {
             <Avatar avatar={SAMPLE} name="Sample md" size="md" />
             <Avatar avatar={SAMPLE} name="Sample lg" size="lg" />
             <Avatar avatar={SAMPLE} name="Sample xl" size="xl" />
-            <StatusBubble>☕ Coffee break, back in 10</StatusBubble>
           </div>
           <Card className={styles.card}>
             <h3>Card</h3>
             <p>A calm surface for grouping things.</p>
           </Card>
-          <h3>Tenure badges</h3>
-          <div className={styles.row}>
-            {[2, 18, 48, 84, 130].map((m) => (
-              <TenureBadge key={m} joined={monthsAgo(m)} />
-            ))}
-          </div>
           <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Drawer">
             <p>Panels slide in from the right. Escape closes them.</p>
           </Drawer>
         </section>
 
         <section>
-          <h2>Statuses</h2>
+          <h2>Who institutions help</h2>
           <ul>
-            {STATUSES.map((s) => (
-              <li key={s.id}>
-                {s.emoji} <strong>{s.label}</strong>: {s.description} (
-                {s.zones.map((id) => ZONES.find((z) => z.id === id)!.label).join(' or ')})
+            {HELPED.map((h) => (
+              <li key={h.id}>
+                {h.emoji} {h.label}
               </li>
             ))}
           </ul>
-        </section>
-
-        <section>
-          <h2>Hobbies</h2>
+          <h2>Kinds of help</h2>
           <div className={styles.row}>
-            {HOBBIES.map((h) => (
+            {HELP_KINDS.map((h) => (
               <Chip key={h.id} label={h.label} emoji={h.emoji} selected={picked.includes(h.id)} onClick={() => toggle(h.id)} />
             ))}
           </div>
@@ -134,24 +118,9 @@ export function StyleguidePage() {
   )
 }
 
-function describe(event: ActivityEvent, people: Person[]) {
-  const name = people.find((p) => p.id === event.personId)?.name
-  switch (event.type) {
-    case 'status':
-      return `${name} went from ${statusOf(event.from).label} to ${statusOf(event.status).label}`
-    case 'mood':
-      return `${name} is now ${MOODS.find((m) => m.id === event.mood)!.label.toLowerCase()}`
-    case 'reaction':
-      return event.toMe ? `${name} sent me: ${event.reaction}` : `I sent ${name}: ${event.reaction}`
-    case 'reply':
-      return `${name} ${event.accepted ? 'accepted' : 'postponed'} my coffee invite`
-  }
-}
-
 function DebugSection() {
   const world = useWorld()
   const [seed, setSeed] = useState(String(world.seed))
-  const square = world.people.filter((p) => p.inMySquare)
   return (
     <section>
       <h2>Debug: simulated world</h2>
@@ -179,12 +148,11 @@ function DebugSection() {
       </p>
       <div className={styles.columns}>
         <div>
-          <h3>My square ({square.length})</h3>
+          <h3>Causes ({world.causes.length})</h3>
           <ul className={styles.list}>
-            {square.map((p) => (
-              <li key={p.id}>
-                {p.avatar.face} {p.name}: {statusOf(p.status).label}, {ZONES.find((z) => z.id === p.zone)!.label},{' '}
-                {MOODS.find((m) => m.id === p.mood)!.emoji}
+            {world.causes.map((c) => (
+              <li key={c.id}>
+                {c.title}: {c.state}, {c.supporters.length} of {c.needed}
               </li>
             ))}
           </ul>
@@ -194,7 +162,7 @@ function DebugSection() {
           <ol className={styles.list}>
             {world.events.slice(0, 20).map((e) => (
               <li key={e.id}>
-                {new Date(e.at).toLocaleTimeString('en-GB')} {describe(e, world.people)}
+                {new Date(e.at).toLocaleTimeString('en-GB')} {world.people.find((p) => p.id === e.personId)!.name} supports {world.causes.find((c) => c.id === e.causeId)!.title}
               </li>
             ))}
           </ol>

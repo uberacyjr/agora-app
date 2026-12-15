@@ -1,14 +1,17 @@
-import { describe, expect, it, vi } from 'vitest'
-import { HOBBIES } from './catalog'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { HELP_KINDS, HELPED } from './catalog'
 import { CITIES } from './data/cities'
+import { INSTITUTIONS, sampleCauses } from './data/giving'
 import { PEOPLE } from './data/people'
-import { advance, createSim, type SimState } from './engine'
-import { tenure } from './tenure'
-import type { MyProfile, StatusId, ZoneId } from './types'
+import { advance, apply, createSim, ME, type MyAction, type SimState } from './engine'
+import type { MyProfile } from './types'
 
-const square = PEOPLE.filter((p) => p.inMySquare)
 const NOW = Date.UTC(2026, 11, 14, 12)
+const TODAY = '2026-12-14'
 const MINUTE = 60_000
+const causes = sampleCauses(NOW)
+const cityIds = new Set(CITIES.map((c) => c.id))
+const personIds = new Set(PEOPLE.map((p) => p.id))
 
 /** Advances one real second at a time, as the store's timer does. */
 function run(state: SimState, seconds: number, speed = 1) {
@@ -20,78 +23,76 @@ describe('mock world', () => {
   it('has about 60 people and 40 cities that reference each other', () => {
     expect(PEOPLE.length).toBeGreaterThanOrEqual(55)
     expect(CITIES.length).toBeGreaterThanOrEqual(38)
-    const cityIds = new Set(CITIES.map((c) => c.id))
     for (const p of PEOPLE) expect(cityIds.has(p.cityId), p.name).toBe(true)
     expect(new Set(CITIES.map((c) => c.continent)).size).toBe(7)
   })
 
-  it('gives everyone 2 to 5 distinct catalogue hobbies and a join date', () => {
-    const ids = new Set(HOBBIES.map((h) => h.id))
-    for (const p of PEOPLE) {
-      expect(p.hobbies.length, p.name).toBeGreaterThanOrEqual(2)
-      expect(p.hobbies.length, p.name).toBeLessThanOrEqual(5)
-      expect(new Set(p.hobbies).size, p.name).toBe(p.hobbies.length)
-      for (const h of p.hobbies) expect(ids.has(h), `${p.name}: ${h}`).toBe(true)
-      expect(p.joined.month).toBeGreaterThanOrEqual(1)
-      expect(p.joined.month).toBeLessThanOrEqual(12)
+  it('has eight institutions in six cities or more, on four continents or more, helping every kind of vulnerable people', () => {
+    expect(INSTITUTIONS.length).toBe(8)
+    expect(new Set(INSTITUTIONS.map((i) => i.id)).size).toBe(8)
+    for (const i of INSTITUTIONS) {
+      expect(cityIds.has(i.cityId), i.name).toBe(true)
+      expect(i.does && i.story, i.name).toBeTruthy()
+    }
+    expect(new Set(INSTITUTIONS.map((i) => i.cityId)).size).toBeGreaterThanOrEqual(6)
+    const continents = INSTITUTIONS.map((i) => CITIES.find((c) => c.id === i.cityId)!.continent)
+    expect(new Set(continents).size).toBeGreaterThanOrEqual(4)
+    expect(new Set(INSTITUTIONS.map((i) => i.helps))).toEqual(new Set(HELPED.map((h) => h.id)))
+  })
+
+  it('has fourteen causes: eight open, two full and four done, two of them remote, of every kind', () => {
+    expect(causes.length).toBe(14)
+    expect(new Set(causes.map((c) => c.id)).size).toBe(14)
+    const count = (state: string) => causes.filter((c) => c.state === state).length
+    expect([count('open'), count('full'), count('done')]).toEqual([8, 2, 4])
+    expect(causes.filter((c) => c.cityId === null).length).toBe(2)
+    expect(new Set(causes.map((c) => c.kind))).toEqual(new Set(HELP_KINDS.map((k) => k.id)))
+  })
+
+  it('gives every cause an existing institution, city or remote, proposer and supporters', () => {
+    const institutionIds = new Set(INSTITUTIONS.map((i) => i.id))
+    for (const c of causes) {
+      expect(institutionIds.has(c.institutionId), c.title).toBe(true)
+      if (c.cityId !== null) expect(cityIds.has(c.cityId), c.title).toBe(true)
+      expect(personIds.has(c.proposedBy), c.title).toBe(true)
+      expect(new Set(c.supporters).size, c.title).toBe(c.supporters.length)
+      for (const id of c.supporters) expect(personIds.has(id), c.title).toBe(true)
+      if (c.state === 'full') expect(c.supporters.length, c.title).toBe(c.needed)
+      else expect(c.supporters.length, c.title).toBeLessThanOrEqual(c.state === 'open' ? c.needed - 1 : c.needed)
+      expect(Boolean(c.achieved), c.title).toBe(c.state === 'done')
     }
   })
 
-  it('has a square of 20–30 where every hobby is shared by at least two people', () => {
-    expect(square.length).toBeGreaterThanOrEqual(20)
-    expect(square.length).toBeLessThanOrEqual(30)
-    for (const h of HOBBIES) {
-      expect(square.filter((p) => p.hobbies.includes(h.id)).length, h.id).toBeGreaterThanOrEqual(2)
+  it('dates open and full causes from today on, and done ones in the past', () => {
+    for (const c of causes) {
+      if (c.state === 'done') expect(c.date < TODAY, c.title).toBe(true)
+      else expect(c.date > TODAY, c.title).toBe(true)
     }
-  })
-
-  it('has at least two newcomers and one gold laurel in the square', () => {
-    const tiers = square.map((p) => tenure(p.joined).tier)
-    expect(tiers.filter((t) => t === 'new').length).toBeGreaterThanOrEqual(2)
-    expect(tiers).toContain('gold')
   })
 })
 
 describe('simulation', () => {
-  it('starts with people from my square in each of the four zones', () => {
-    for (let seed = 0; seed < 50; seed++) {
-      const zones = new Set(createSim(seed, NOW).people.filter((p) => p.inMySquare).map((p) => p.zone))
-      for (const zone of ['focus-hall', 'cafe', 'garden', 'hearth'] as const) expect(zones.has(zone), `seed ${seed}: ${zone}`).toBe(true)
-    }
-  })
-
-  it('in 60 seconds moves someone, changes the global counter and records 3+ events', () => {
+  it('in a few minutes has coworkers support open causes, and changes the global counter', () => {
     const start = createSim(7, NOW)
-    const end = run(start, 60)
-    expect(end.people.some((p, i) => p.zone !== start.people[i].zone)).toBe(true)
+    const end = run(start, 10 * 60)
     expect(end.globalCount).not.toBe(start.globalCount)
     expect(end.events.length).toBeGreaterThanOrEqual(3)
+    for (const e of end.events) {
+      const cause = end.causes.find((c) => c.id === e.causeId)!
+      expect(cause.supporters).toContain(e.personId)
+    }
   })
 
-  it('keeps every status and zone in agreement for 8 hours, with a believable mix', () => {
-    const places: Record<StatusId, ZoneId[]> = {
-      working: ['focus-hall'],
-      busy: ['focus-hall'],
-      coffee: ['cafe'],
-      break: ['garden', 'hearth'],
-      away: ['away'],
-    }
-    const seen: Record<StatusId, number> = { working: 0, busy: 0, coffee: 0, break: 0, away: 0 }
-    const zones = new Set<ZoneId>()
+  it('never takes the last place of a cause, nor supports twice', () => {
     let state = createSim(7, NOW)
-    for (let second = 0; second < 8 * 60 * 60; second += 10) {
-      const astray = state.people.filter((p) => !places[p.status].includes(p.zone))
-      expect(astray).toEqual([])
-      for (const p of state.people) {
-        seen[p.status]++
-        zones.add(p.zone)
-      }
-      state = advance(state, 10_000)
-    }
-    expect(zones.size).toBe(5)
-    const { working, ...others } = seen
-    expect(Math.min(...Object.values(others))).toBeGreaterThan(0)
-    expect(working).toBeGreaterThan(2 * Math.max(...Object.values(others)))
+    for (let i = 0; i < 24 * 60; i++) state = advance(state, MINUTE)
+    state.causes.forEach((cause, i) => {
+      const before = causes[i]
+      expect(cause.state, cause.title).toBe(before.state)
+      expect(new Set(cause.supporters).size, cause.title).toBe(cause.supporters.length)
+      if (before.state === 'open') expect(cause.supporters.length, cause.title).toBe(cause.needed - 1)
+      else expect(cause.supporters, cause.title).toEqual(before.supporters)
+    })
   })
 
   it('keeps the global counter in the thousands at any hour', () => {
@@ -102,94 +103,127 @@ describe('simulation', () => {
     }
   })
 
-  it('at 10x speed produces about ten times as many events', () => {
-    const normal = run(createSim(3, NOW), 300).nextEventId - 1
-    const fast = run(createSim(3, NOW), 300 / 10, 10).nextEventId - 1
-    const fastFull = run(createSim(3, NOW), 300, 10).nextEventId - 1
-    expect(fast).toBe(normal)
-    expect(fastFull / normal).toBeGreaterThan(8)
-    expect(fastFull / normal).toBeLessThan(12)
-  })
-
-  it('replays the same changes for the same seed', () => {
-    const a = run(createSim(42, NOW), 120)
-    const b = run(createSim(42, NOW), 120)
-    const c = run(createSim(43, NOW), 120)
-    expect(b.events).toEqual(a.events)
-    expect(b.people).toEqual(a.people)
-    expect(c.events).not.toEqual(a.events)
+  it('replays the same support in the same order for the same seed and the same actions', () => {
+    const actions: [number, MyAction][] = [
+      [3, { type: 'support', causeId: 'c7' }],
+      [5, { type: 'support', causeId: 'c1' }],
+      [20, { type: 'unsupport', causeId: 'c1' }],
+    ]
+    const play = (seed: number) => {
+      let state = createSim(seed, NOW)
+      for (let minute = 0; minute < 60; minute++) {
+        for (const [at, action] of actions) if (at === minute) state = apply(state, action)
+        state = advance(state, MINUTE)
+      }
+      return state
+    }
+    const a = play(42)
+    expect(a.events.length).toBeGreaterThan(10)
+    expect(play(42).events).toEqual(a.events)
+    expect(play(42).causes).toEqual(a.causes)
+    expect(play(43).events).not.toEqual(a.events)
   })
 
   it('caps the activity list', () => {
-    expect(run(createSim(5, NOW), 600, 10).events.length).toBe(50)
+    expect(run(createSim(5, NOW), 1200, 10).events.length).toBe(50)
   })
 })
 
 describe('store', () => {
-  const profile = {
-    name: 'Alex',
-    avatar: { face: '🧑🏽', color: '#fff' },
-    cityId: 'lisbon',
-    task: '',
-    hobbies: [],
-    joined: { month: 1, year: 2026 },
-  } satisfies Partial<MyProfile>
-
-  it('places me by my status, wherever it is set', async () => {
-    const { ME, useWorld } = await import('./store')
-    const world = () => useWorld.getState()
-    const mine = () => [world().me!.status, world().me!.zone]
-    world().setProfile(profile)
-    expect(mine()).toEqual(['coffee', 'cafe'])
-    world().setStatus(ME, 'break')
-    expect(mine()).toEqual(['break', 'garden'])
-    world().walkTo('hearth')
-    expect(mine()).toEqual(['break', 'hearth'])
-    world().walkTo('focus-hall')
-    expect(mine()).toEqual(['working', 'focus-hall'])
-    world().setStatus(ME, 'busy')
-    world().walkTo('focus-hall')
-    expect(mine()).toEqual(['busy', 'focus-hall'])
-    world().setStatus(ME, 'away')
-    expect(mine()).toEqual(['away', 'away'])
-    world().walkTo('focus-hall')
-    expect(mine()).toEqual(['working', 'focus-hall'])
-    // A zone that doesn't fit the status is ignored.
-    world().setStatus(ME, 'coffee', 'hearth')
-    expect(mine()).toEqual(['coffee', 'cafe'])
+  const profile: MyProfile = { name: 'Alex', avatar: { face: '🧑🏽', color: '#fff' }, cityId: 'lisbon' }
+  const items = new Map<string, string>()
+  vi.stubGlobal('window', {
+    localStorage: { getItem: (key: string) => items.get(key) ?? null, setItem: (key: string, value: string) => items.set(key, value) },
   })
 
-  it('sets a coworker, keeping their time in the zone when they stay in it', async () => {
-    const { useWorld } = await import('./store')
-    const { id } = useWorld.getState().people[0]
-    const person = () => useWorld.getState().people[0]
-    useWorld.getState().setStatus(id, 'break', 'hearth')
-    expect(person()).toMatchObject({ status: 'break', zone: 'hearth' })
-    useWorld.getState().setStatus(id, 'working')
-    const since = person().zoneSince
-    useWorld.getState().tick(60_000)
-    useWorld.setState((s) => ({ people: s.people.map((p) => (p.id === id ? { ...p, status: 'working', zone: 'focus-hall', zoneSince: since } : p)) }))
-    useWorld.getState().setStatus(id, 'busy')
-    expect(person()).toMatchObject({ status: 'busy', zone: 'focus-hall', zoneSince: since })
-    expect(useWorld.getState().events[0]).toMatchObject({ type: 'status', personId: id, from: 'working', status: 'busy' })
-  })
-
-  it.each([
-    ['focus-hall', 'working'],
-    ['cafe', 'coffee'],
-    ['garden', 'break'],
-    ['hearth', 'break'],
-  ])('opens a profile saved in %s before statuses existed as %s', async (zone, status) => {
-    const saved = JSON.stringify({ state: { me: { ...profile, zone } }, version: 0 })
-    vi.stubGlobal('window', { localStorage: { getItem: () => saved, setItem: () => {} } })
+  /** The store as a reload finds it. */
+  async function reload() {
     vi.resetModules()
-    const { useWorld } = await import('./store')
-    expect(useWorld.getState().me).toEqual({ ...profile, zone, status })
-    vi.unstubAllGlobals()
+    return (await import('./store')).useWorld
+  }
+  const cause = (useWorld: Awaited<ReturnType<typeof reload>>, id: string) => useWorld.getState().causes.find((c) => c.id === id)!
+  const mine = { title: 'Read aloud', description: 'One person to read aloud.', cityId: 'lisbon', date: '2027-01-10', kind: 'hands', needed: 1 } as const
+
+  beforeEach(async () => {
+    items.clear()
+    const useWorld = await reload()
+    useWorld.getState().reseed(1, NOW)
+    useWorld.getState().setProfile(profile)
+  })
+
+  it('lets nobody support a cause twice, nor a full or done one', async () => {
+    const useWorld = await reload()
+    const world = useWorld.getState
+    const before = cause(useWorld, 'c1').supporters.length
+    world().supportCause('c1')
+    world().supportCause('c1')
+    expect(cause(useWorld, 'c1').supporters.length).toBe(before + 1)
+    for (const id of ['c9', 'c11']) {
+      const supporters = cause(useWorld, id).supporters
+      world().supportCause(id)
+      expect(cause(useWorld, id).supporters).toBe(supporters)
+    }
+    expect(world().actions).toEqual([{ type: 'support', causeId: 'c1' }])
+  })
+
+  it('fills a cause, accepts nobody else, and opens it again when someone stops supporting it', async () => {
+    const useWorld = await reload()
+    const world = useWorld.getState
+    const id = world().proposeCause(mine, 'farolim')
+    world().supportCause(id)
+    expect(cause(useWorld, id)).toMatchObject({ state: 'full', supporters: [ME], institutionId: 'farolim' })
+    world().tick(24 * 60 * MINUTE)
+    expect(cause(useWorld, id).supporters).toEqual([ME])
+    world().stopSupporting(id)
+    expect(cause(useWorld, id)).toMatchObject({ state: 'open', supporters: [] })
+  })
+
+  it('lets only the person who proposed a cause mark it as done', async () => {
+    const useWorld = await reload()
+    const world = useWorld.getState
+    world().markDone('c1', 'Done')
+    expect(cause(useWorld, 'c1').state).toBe('open')
+    const id = world().proposeCause(mine, 'farolim')
+    world().markDone(id, 'Twelve children heard a story.')
+    expect(cause(useWorld, id)).toMatchObject({ state: 'done', achieved: 'Twelve children heard a story.' })
+    world().supportCause(id)
+    expect(cause(useWorld, id).supporters).toEqual([])
+  })
+
+  it('keeps what I proposed, supported and marked as done after a reload, until I start over', async () => {
+    let useWorld = await reload()
+    const world = () => useWorld.getState()
+    const id = world().proposeCause({ ...mine, cityId: null }, { name: 'Corner Library', helps: 'children', cityId: 'lima' })
+    world().supportCause(id)
+    world().supportCause('c2')
+    world().markDone(id, 'A story every evening.')
+
+    useWorld = await reload()
+    expect(world().me).toEqual(profile)
+    const institution = world().institutions.find((i) => i.name === 'Corner Library')!
+    expect(institution).toMatchObject({ helps: 'children', cityId: 'lima' })
+    expect(cause(useWorld, id)).toMatchObject({ institutionId: institution.id, state: 'done', supporters: [ME], cityId: null })
+    expect(cause(useWorld, 'c2').supporters).toContain(ME)
+
+    world().resetProfile()
+    expect(world().me).toBeNull()
+    expect(world().causes.find((c) => c.id === id)).toBeUndefined()
+    useWorld = await reload()
+    expect(world().me).toBeNull()
+    expect(world().institutions.length).toBe(8)
+    expect(cause(useWorld, 'c2').supporters).not.toContain(ME)
+  })
+
+  it.each([0, 1])('opens a profile saved at version %i without onboarding', async (version) => {
+    const old = { ...profile, task: 'Writing', hobbies: ['coffee'], joined: { month: 1, year: 2026 }, zone: 'cafe', status: 'coffee' }
+    items.set('agora-profile', JSON.stringify({ state: { me: old }, version }))
+    const useWorld = await reload()
+    expect(useWorld.getState().me).toEqual(profile)
+    expect(useWorld.getState().actions).toEqual([])
   })
 
   it('changes nothing while paused', async () => {
-    const { useWorld } = await import('./store')
+    const useWorld = await reload()
     useWorld.getState().setPaused(true)
     const before = useWorld.getState()
     useWorld.getState().tick(60_000)

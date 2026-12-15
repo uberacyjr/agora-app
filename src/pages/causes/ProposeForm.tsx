@@ -5,6 +5,8 @@ import { fieldA11y, fieldStyles } from '../../ui/fieldProps'
 import { HELP_KINDS, HELPED } from '../../world/catalog'
 import { useWorld } from '../../world/store'
 import type { HelpKind } from '../../world/types'
+import { InstitutionCheck } from '../institutions/InstitutionCheck'
+import { useInstitutionCheck } from '../institutions/useInstitutionCheck'
 import { toNewInstitution } from '../institutions/institutionDraft'
 import { EMPTY_DRAFT, exampleDraft, NEW_INSTITUTION, newInstitutionDraft, problemsWith, REMOTE, today, type CauseDraft } from './board'
 import styles from './ProposeForm.module.css'
@@ -22,6 +24,10 @@ export function ProposeForm({ institutionId = '', onProposed }: { institutionId?
   const [tried, setTried] = useState(false)
   const todayDate = today()
   const problems = tried ? problemsWith(draft, todayDate, institutions) : {}
+  const checker = useInstitutionCheck()
+  const isNew = draft.institutionId === NEW_INSTITUTION
+  const newInstitution = toNewInstitution(newInstitutionDraft(draft))
+  const check = isNew ? checker.of(newInstitution) : null
 
   const set = (changes: Partial<CauseDraft>) => setDraft({ ...draft, ...changes })
   const a11y = (name: FieldName) => fieldA11y(name, problems[name])
@@ -40,6 +46,9 @@ export function ProposeForm({ institutionId = '', onProposed }: { institutionId?
       document.getElementById(first)?.focus()
       return
     }
+    // A new institution is checked first; once checked, whatever the result, the next press proposes.
+    if (isNew && !check) return checker.start(newInstitution)
+    if (isNew && !check?.verification) return
     const id = proposeCause(
       {
         title: draft.title.trim(),
@@ -49,10 +58,16 @@ export function ProposeForm({ institutionId = '', onProposed }: { institutionId?
         kind: draft.kind as HelpKind,
         needed: Number(draft.needed),
       },
-      draft.institutionId === NEW_INSTITUTION ? toNewInstitution(newInstitutionDraft(draft)) : draft.institutionId,
+      isNew ? { ...newInstitution, verification: check!.verification! } : draft.institutionId,
     )
     supportCause(id)
     onProposed(id)
+  }
+  // Only the phone has fixes: the one field whose right value a rule can know.
+  const fix = (what: string, value: string) => {
+    const fixed = { ...draft, [what === 'phone' ? 'newPhone' : what]: value }
+    setDraft(fixed)
+    checker.start(toNewInstitution(newInstitutionDraft(fixed)))
   }
 
   return (
@@ -227,7 +242,12 @@ export function ProposeForm({ institutionId = '', onProposed }: { institutionId?
         )}
       </div>
 
-      <Button type="submit">Propose it to everyone</Button>
+      {check && (
+        <InstitutionCheck check={check} name={newInstitution.name} city={cities.find((c) => c.id === draft.newCityId)!.name} onFix={fix} />
+      )}
+      <Button type="submit" disabled={check !== null && !check.verification}>
+        {isNew && !check ? 'Check the new institution' : 'Propose it to everyone'}
+      </Button>
     </form>
   )
 }

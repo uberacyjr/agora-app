@@ -15,6 +15,8 @@ import {
   toNewInstitution,
   type InstitutionDraft,
 } from './institutionDraft'
+import { InstitutionCheck } from './InstitutionCheck'
+import { useInstitutionCheck } from './useInstitutionCheck'
 import styles from './AddInstitutionForm.module.css'
 
 type FieldName = keyof InstitutionDraft
@@ -32,6 +34,8 @@ export function AddInstitutionForm({ onAdded }: { onAdded: (id: string) => void 
   const [tried, setTried] = useState(false)
   const problems: Partial<Record<FieldName, ReactNode>> = tried ? institutionProblems(draft, institutions) : {}
   const twin = sameName(draft.name, institutions)
+  const checker = useInstitutionCheck()
+  const check = checker.of(toNewInstitution(draft))
   if (problems.name && twin) {
     const params = new URLSearchParams(search)
     params.delete('add')
@@ -66,7 +70,14 @@ export function AddInstitutionForm({ onAdded }: { onAdded: (id: string) => void 
       document.getElementById(id(first))?.focus()
       return
     }
-    onAdded(addInstitution(toNewInstitution(draft)))
+    // The first press checks it; once checked, whatever the result, the next one adds it.
+    if (!check) return checker.start(toNewInstitution(draft))
+    if (check.verification) onAdded(addInstitution({ ...toNewInstitution(draft), verification: check.verification }))
+  }
+  const fix = (what: string, value: string) => {
+    const fixed = { ...draft, [what]: value }
+    setDraft(fixed)
+    checker.start(toNewInstitution(fixed))
   }
 
   return (
@@ -123,7 +134,12 @@ export function AddInstitutionForm({ onAdded }: { onAdded: (id: string) => void 
         {text('email', 'Email', { type: 'email', autoComplete: 'off' })}
       </fieldset>
 
-      <Button type="submit">Add the institution</Button>
+      {check && (
+        <InstitutionCheck check={check} name={draft.name.trim()} city={cities.find((c) => c.id === draft.cityId)!.name} onFix={fix} />
+      )}
+      <Button type="submit" disabled={check !== null && !check.verification}>
+        {check ? 'Add the institution' : 'Check the institution'}
+      </Button>
     </form>
   )
 }

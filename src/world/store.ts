@@ -7,9 +7,9 @@ export { ME }
 
 /** What I give when proposing a cause; the rest is filled in. */
 export type NewCause = Pick<Cause, 'title' | 'description' | 'cityId' | 'date' | 'kind' | 'needed'>
-/** An institution not in the list yet: its name, who it helps and its city; what it does, its story and its contact are optional. */
+/** An institution not in the list yet: its name, who it helps and its city; what it does, its story, its contact and the check it had when added are optional. */
 export type NewInstitution = Pick<Institution, 'name' | 'helps' | 'cityId'> &
-  Partial<Pick<Institution, 'does' | 'story' | 'address' | 'state' | 'phone' | 'email'>>
+  Partial<Pick<Institution, 'does' | 'story' | 'address' | 'state' | 'phone' | 'email' | 'verification'>>
 
 export interface WorldState extends SimState {
   paused: boolean

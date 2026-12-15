@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { INSTITUTIONS } from './data/giving'
 import type { Institution } from './types'
-import { verifyInstitution } from './verify'
+import { EXAMPLE_INSTITUTION, toNewInstitution } from '../pages/institutions/institutionDraft'
+import { checkInstitution, verifyInstitution } from './verify'
 
 describe('sample verification records', () => {
   it('gives every sample institution a checked record with existence, address, phone and email', () => {
@@ -45,5 +46,64 @@ describe('verifier', () => {
     expect(first.checks.length).toBeGreaterThan(0)
     expect(Date.parse(first.checkedAt!)).not.toBeNaN()
     expect({ ...again, checkedAt: null }).toEqual({ ...first, checkedAt: null })
+  })
+})
+
+describe('simulated check of an added institution', () => {
+  const lisbon = { name: 'Casa do Farol', cityId: 'lisbon', address: 'Rua do Farol 3', phone: '+351 210 000 000', email: 'ola@casadofarol.example.org' }
+  const check = (changes: object, what: string) => checkInstitution({ ...lisbon, ...changes }).checks.find((c) => c.what === what)
+  /** Flagged with a reason only: the check cannot know the right value. */
+  const noFix = { result: 'wrong', reason: expect.any(String), found: undefined }
+
+  it('verifies the example institution, and a complete, plausible one', () => {
+    expect(checkInstitution(toNewInstitution(EXAMPLE_INSTITUTION)).status).toBe('verified')
+    expect(checkInstitution(lisbon).status).toBe('verified')
+  })
+
+  it('suggests the city’s country code for a phone with another country’s', () => {
+    const phone = check({ phone: '+34 912 345 678' }, 'phone')!
+    expect(phone).toMatchObject({ result: 'wrong', found: '+351 912 345 678' })
+    expect(phone.reason).toContain('+351')
+    expect(checkInstitution({ ...lisbon, phone: '+34 912 345 678' }).status).toBe('needs-fixes')
+    expect(check({ phone: '+44 20 7946 0000' }, 'phone')!.found).toBe('+351 20 7946 0000')
+    expect(check({ phone: phone.found }, 'phone')!.result).toBe('ok')
+  })
+
+  it('adds the country code to a phone written without one, also after 00', () => {
+    expect(check({ phone: '021 000 0000' }, 'phone')).toMatchObject({ result: 'wrong', found: '+351 21 000 0000' })
+    expect(check({ phone: '00351 210 000 000' }, 'phone')!.result).toBe('ok')
+  })
+
+  it('flags a phone or email that is not well formed, with no fix', () => {
+    for (const phone of ['+351 12', '+351 abc 000 000', '+351 1234567890123456']) expect(check({ phone }, 'phone')).toEqual({ what: expect.any(String), ...noFix })
+    expect(check({ email: 'ola@casadofarol' }, 'email')).toEqual({ what: expect.any(String), ...noFix })
+  })
+
+  it('flags a free-mail email, and one whose domain has nothing to do with the name, with no fix', () => {
+    for (const email of ['casadofarol@gmail.com', 'farol@hotmail.pt', 'farol@yahoo.co.uk']) {
+      const c = check({ email }, 'email')!
+      expect(c, email).toEqual({ what: expect.any(String), ...noFix })
+      expect(c.reason, email).toContain('free-mail')
+    }
+    const other = check({ email: 'info@acme-widgets.com' }, 'email')!
+    expect(other).toEqual({ what: expect.any(String), ...noFix })
+    expect(other.reason).toContain('nothing to do')
+    expect(check({ name: 'Lar Bem-Te-Vi', email: 'ola@lbtv.org' }, 'email')!.result).toBe('ok')
+  })
+
+  it('cannot confirm one with no address and no contact, and names what is missing', () => {
+    const v = checkInstitution({ name: 'Casa do Farol', cityId: 'lisbon' })
+    expect(v.status).toBe('unconfirmed')
+    expect(v.checks.map((c) => [c.what, c.result])).toEqual([['address', 'unknown'], ['contact', 'unknown']])
+  })
+
+  it('gives the same result for the same data', () => {
+    const odd = { ...lisbon, phone: '+34 912 345 678', email: 'x@gmail.com' }
+    expect({ ...checkInstitution(odd), checkedAt: null }).toEqual({ ...checkInstitution({ ...odd }), checkedAt: null })
+  })
+
+  it('keeps the record an added institution was given when it was added', async () => {
+    const verification = checkInstitution(lisbon)
+    expect(await verifyInstitution({ ...lisbon, phone: '+34 1', verification })).toBe(verification)
   })
 })

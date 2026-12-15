@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { InstitutionsPage } from './pages/institutions/InstitutionsPage'
-import { SquarePage } from './pages/square/SquarePage'
+import { SquarePage } from './pages/causes/SquarePage'
 import { StyleguidePage } from './pages/styleguide/StyleguidePage'
 import { WelcomePage } from './pages/welcome/WelcomePage'
 import worldStyles from './pages/world/WorldPage.module.css'
@@ -29,7 +29,7 @@ function Redirect({ to }: { to: string }) {
   return <Navigate to={{ pathname: to, search }} replace />
 }
 
-/** Square and World need a profile; without one every route lands on /welcome. */
+/** Every screen needs a profile; without one every route lands on /welcome. */
 function ProfileLayout() {
   const me = useWorld((s) => s.me)
   if (!me) return <Redirect to="/welcome" />
@@ -46,12 +46,13 @@ export function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
-        <Route path="/welcome" element={hasProfile ? <Redirect to="/square" /> : <WelcomePage />} />
+        <Route path="/welcome" element={hasProfile ? <Redirect to="/causes" /> : <WelcomePage />} />
         <Route element={<ProfileLayout />}>
-          <Route path="/square" element={<SquarePage />} />
+          <Route path="/causes" element={<SquarePage />} />
           <Route path="/institutions" element={<InstitutionsPage />} />
-          {/* The Office is gone; old links land on the Square. */}
-          <Route path="/office" element={<Redirect to="/square" />} />
+          {/* Older addresses land on the board of causes. */}
+          <Route path="/square" element={<Redirect to="/causes" />} />
+          <Route path="/office" element={<Redirect to="/causes" />} />
           <Route
             path="/world"
             element={
@@ -63,7 +64,7 @@ export function App() {
         </Route>
         {/* Dev page, reachable without a profile so the theme can be checked any time. */}
         <Route path="/styleguide" element={<StyleguidePage />} />
-        <Route path="*" element={<Redirect to={hasProfile ? '/square' : '/welcome'} />} />
+        <Route path="*" element={<Redirect to={hasProfile ? '/causes' : '/welcome'} />} />
       </Routes>
       <Footer />
       <ToastContainer />

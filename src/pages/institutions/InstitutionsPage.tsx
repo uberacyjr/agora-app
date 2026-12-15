@@ -71,7 +71,7 @@ function InstitutionList({ unknown }: { unknown: boolean }) {
                   {cities.find((c) => c.id === institution.cityId)!.name}
                 </span>
                 <span className={open ? styles.open : undefined}>
-                  {open === 0 ? 'No causes open' : `${open} ${open === 1 ? 'cause' : 'causes'} open`}
+                  {open === 0 ? 'Nothing in progress' : `${open} ${open === 1 ? 'cause' : 'causes'} in progress`}
                 </span>
               </Link>
             </li>
@@ -120,19 +120,19 @@ function InstitutionDetail({ institution }: { institution: Institution }) {
         <p className={styles.notice}>A coworker added this institution by name; its story is still to be told.</p>
       )}
 
-      <Link to={linkTo('/square', 'propose', institution.id)} className={styles.propose}>
+      <Link to={linkTo('/causes', 'propose', institution.id)} className={styles.propose}>
         Propose a cause for this institution
       </Link>
 
       <section className={styles.section} aria-labelledby="open">
-        <h2 id="open">Open causes</h2>
+        <h2 id="open">Causes in progress</h2>
         {open.length === 0 ? (
           <p className={styles.empty}>Nothing open right now. It may need something you could propose.</p>
         ) : (
           <ul className={styles.causes}>
             {open.map((cause) => (
               <li key={cause.id}>
-                <Link to={linkTo('/square', 'cause', cause.id)} className={styles.item}>
+                <Link to={linkTo('/causes', 'cause', cause.id)} className={styles.item}>
                   <strong>{cause.title}</strong>
                   <span>{cause.date}</span>
                   <span>

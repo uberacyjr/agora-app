@@ -1,6 +1,6 @@
 import type { Cause, HelpedId, Institution } from '../../world/types'
 
-/** Not done yet: open or full, as on the Square. */
+/** Not done yet: open or full, as on the board of causes. */
 export const isOpen = (cause: Cause) => cause.state !== 'done'
 
 /** Institutions helping `helps` (all when null), those with open causes first, each with its open count. */

@@ -32,8 +32,8 @@ const AVATARS = (
 
 const HINTS: Record<Step, string> = {
   name: 'The name your coworkers use for you is perfect.',
-  avatar: 'This is how coworkers will spot you in the square.',
-  city: 'It will light up on the map, next to everyone else’s.',
+  avatar: 'This is how coworkers will see you beside the causes you support.',
+  city: 'So you can find the causes near you.',
 }
 
 export function WelcomePage() {
@@ -76,7 +76,7 @@ export function WelcomePage() {
       setMessage(problem)
       e.currentTarget.querySelector<HTMLElement>('input, select')?.focus()
     } else if (isLast) {
-      // With a profile stored, the /welcome route sends the visitor to /square.
+      // With a profile stored, the /welcome route sends the visitor to /causes.
       setProfile({ name, avatar: draft.avatar, cityId: draft.cityId! })
     } else {
       goTo(stepIndex + 1)
@@ -153,7 +153,7 @@ export function WelcomePage() {
             <Button variant="ghost" onClick={() => goTo(stepIndex - 1)}>
               Back
             </Button>
-            <Button type="submit">{isLast ? 'Enter the square' : 'Continue'}</Button>
+            <Button type="submit">{isLast ? 'See the causes' : 'Continue'}</Button>
           </div>
         </form>
       </Card>
@@ -174,13 +174,14 @@ function Intro({ onStart }: { onStart: () => void }) {
         ))}
       </div>
       <p className={styles.brand}>Agora</p>
-      <h1>Feel part of something bigger</h1>
+      <h1>Give back, together</h1>
       <p className={styles.lead}>
-        This is {COMPANY_NAME}’s own square: wherever you are today, your coworkers are right here beside you. There’s a
-        place waiting for you.
+        Agora is where {COMPANY_NAME} supports ONGs and nonprofits that help vulnerable people. Find a cause that needs
+        a hand and support it, or propose one for an institution you know, and watch the World Map light up where we give
+        back.
       </p>
       <Button autoFocus onClick={onStart}>
-        Step into the square
+        Find a cause
       </Button>
     </main>
   )

@@ -142,8 +142,7 @@ function DebugSection() {
         </Button>
       </div>
       <p>
-        Clock {new Date(world.clock).toLocaleTimeString('en-GB')} · Global counter{' '}
-        <strong>{world.globalCount.toLocaleString('en')}</strong> · Seed {world.seed} · My profile:{' '}
+        Clock {new Date(world.clock).toLocaleTimeString('en-GB')} · Seed {world.seed} · My profile:{' '}
         {world.me ? world.me.name : 'none'}
       </p>
       <div className={styles.columns}>

@@ -1,6 +1,8 @@
 # agora-app
 
-Agora: a place where one company's remote employees, who sign up themselves, give back together. Coworkers propose and support causes of nonprofit institutions that help vulnerable people, as one company with no teams. Everyone is shown with just a name, an avatar and a city. Front-end only: the people, cities, institutions, causes and the activity are simulated.
+Agora is where a company supports ONGs and nonprofits that help vulnerable people. Anyone in the company finds a cause an institution needs help with and supports it, proposes a new one, marks it as done when it has happened, and sees on the World Map where the company gives back. Everyone is shown with just a name, an avatar and a city.
+
+This is a preview, front-end only: the institutions, causes and people are samples, and what you do stays in your browser. The app says so in its footer.
 
 ## Run it
 
@@ -20,7 +22,29 @@ npm test           # unit tests (mock data, simulation, causes, saving)
 
 ### Demo mode
 
-Add `?demo` to any address to record a video where every take is the same: https://uberacyjr.github.io/agora-app/?demo (or http://localhost:5173/agora-app/?demo). It uses a fixed seed and hour and runs at 5x, so the same coworkers support the same causes at the same moments. Without a profile you go through onboarding first, and the world starts over when you enter. To record another take, reload the page; to include onboarding again, press "Start over". Keep the tab in front: browsers slow down the timers of hidden tabs. The settings are in `src/touches/demo.ts`.
+Add `?demo` to any address to record a video where every take is the same: https://uberacyjr.github.io/agora-app/?demo (or http://localhost:5173/agora-app/?demo). It uses a fixed seed and hour and runs at 5x. Coworkers do not follow the clock in the demo but the presenter: a few seconds after you join, two of them support causes on the board, and a few seconds after you support or propose a cause, one more joins it. If you take your next step before they do, they do it at once, first. So a slower take shows the same causes, people and events in the same order. Keep the tab in front: browsers slow down the timers of hidden tabs. The settings are in `src/touches/demo.ts`.
+
+### Demo script (about 90 seconds)
+
+Open https://uberacyjr.github.io/agora-app/?demo in a fresh private window at 1920×1080. Before each new take, press "Start over" at the top right.
+
+1. **Join** (about 20 s). The first screen says what Agora is. Press "Find a cause", type a name, pick an avatar, type "Lisbon" and choose it, and press "See the causes".
+2. **The board** (about 15 s). Agora opens on Causes. Within a few seconds, two coworkers support causes in the "Happening now" line. Choose "Maths homework afternoons" (Farolim Homework Club, Lisbon).
+3. **Support it** (about 10 s). Press "I’ll support it": a burst of hearts, and a few seconds later a coworker joins you.
+4. **Its institution** (about 15 s). Press "More about Farolim Homework Club": its story, its causes in progress, and who has supported it. Press "Propose a cause for this institution".
+5. **Propose a cause** (about 15 s). Press "Fill in an example": the form fills in for Farolim, in Lisbon, for 4 people. Press "Propose it to everyone". The cause opens with you as its first supporter, and a few seconds later a coworker joins it.
+6. **Mark it as done** (about 10 s). In the same drawer, write a line such as "Twenty children finished their homework" and press "Mark as done".
+7. **The World Map** (about 10 s). Press "World" in the menu. Lisbon’s star lights up for the cause you finished, and "Causes done" and "Cities reached" count it.
+
+The whole story works with the keyboard alone: Tab to move, Enter or Space to press, Escape to close a drawer or the city panel.
+
+### What would make it real
+
+The preview runs in one browser. To make it the company’s tool:
+
+- **A shared database** behind a small API, so everyone sees the same institutions and causes, and supports, proposals and done marks are saved for everyone instead of in one browser. The four actions in the store (below) are the calls it needs.
+- **Approval of causes and institutions**: someone in the company checks a new institution (that it is a real nonprofit that helps vulnerable people) and a new cause before it is on the board, and can take one down.
+- **Sign-in** with the company’s accounts, so each person is who they say they are, and only the person who proposed a cause can mark it as done.
 
 ### Deploy to GitHub Pages
 
@@ -28,27 +52,40 @@ Add `?demo` to any address to record a video where every take is the same: https
 2. Push or merge to `main`. `.github/workflows/deploy.yml` builds and deploys; follow it in the Actions tab (it can also be started there by hand with "Run workflow").
 3. Open https://uberacyjr.github.io/agora-app/.
 
-The app is served as the project site under `/agora-app/` (`base` in `vite.config.ts`, router `basename` from `import.meta.env.BASE_URL`). Pages has no SPA fallback, so the build copies `index.html` to `welcome.html`, `square.html`, `institutions.html`, `office.html` (old links to the Office, which now lead to the Square) and `world.html`, which Pages serves at `/agora-app/square` and so on, and to `404.html` for any other address. A new route needs its copy too (`build` in `package.json`), or it opens with a 404 status.
+The app is served as the project site under `/agora-app/` (`base` in `vite.config.ts`, router `basename` from `import.meta.env.BASE_URL`). Pages has no SPA fallback, so the build copies `index.html` to `welcome.html`, `causes.html`, `institutions.html`, `world.html` and a few older addresses, which Pages serves at `/agora-app/causes` and so on, and to `404.html` for any other address. A new route needs its copy too (`build` in `package.json`), or it opens as a not-found page.
 
-The link preview shown by chat apps is in `index.html`, with absolute addresses; its image is `public/preview.jpg` (1200×630).
+The link preview shown by chat apps is in `index.html`, with absolute addresses; its image is `public/preview.jpg` (1200×630), a capture of the World Map.
 
 ## Layout
 
 - `src/theme/tokens.css`: design tokens (palette, fonts, type scale, spacing, radii, shadows). Use the CSS variables, not raw hex.
 - `src/ui/`: shared primitives: `Button`, `Card`, `Chip`, `Avatar`, `Drawer`, `ToastContainer` + `toast()`, `TopNav`, `Footer`.
-- `src/pages/<route>/`: one folder per route (`welcome`, `square`, `institutions`, `world`, `styleguide`). Each screen's work stays in its own folder.
-- `src/touches/`: the activity ticker and the demo settings, shared by the Square and the World Map.
+- `src/pages/<route>/`: one folder per screen (`welcome`, `causes`, `institutions`, `world`, `styleguide`). Each screen's work stays in its own folder.
+- `src/touches/`: the activity ticker and the demo settings, shared by the board of causes and the World Map.
 - `src/world/`: the shared world, below.
 
-Routes: `/welcome`, `/square`, `/institutions`, `/world` (and `/styleguide`). `/office` redirects to `/square`. Without a stored profile, every route except `/styleguide` redirects to `/welcome`; with one, `/` and `/welcome` go to `/square`. Onboarding asks for a name, an avatar and a city.
+Routes: `/welcome`, `/causes`, `/world`, `/institutions` (and `/styleguide`); the menu reads Causes, World, Institutions. Without a stored profile, every route except `/styleguide` redirects to `/welcome`; with one, `/`, `/welcome` and any unknown address go to `/causes`. Onboarding asks for a name, an avatar and a city.
 
-Addresses for the screens still to come: `/square?cause=<id>` opens a cause, `/square?propose=<institution id>` opens the form to propose a cause with that institution chosen.
+## Causes: the board
+
+`/causes` is the company's one board of causes: what institutions need, and who supports each one. The top says so in a sentence and offers "Propose a cause"; the board and the form both say that institutions and causes are samples, and that what you add is visible only in your browser.
+
+- **Board**: open causes first, closest date at the top; full and done ones apart below (full by date, then done, most recent first). Each card shows the title, the institution and who it helps, the place, the date, the kind of help, how many support it out of how many are needed, and a few supporters' faces. Filters: kind of help, who they help, and place (anywhere, my city, remote); when no open cause matches, the board offers to clear the filters or propose one.
+- **Detail** (a drawer): the description, the institution with a link to `/institutions?institution=<id>`, everyone who supports it, and what I can do now: support it or stop supporting it; a full or done cause says why it takes no more support. Whoever proposed a cause can mark it as done with one line on what it achieved; it then shows that line and a thank-you to its supporters. Supporting and finishing play a short burst of emoji, left out when reduced motion is on.
+- **Propose** (a drawer): the institution, from the list or a new one with its name, who it helps and its city; then title, what is needed, kind of help, city or remote, day and people (2 to 50). Each field says what to fix beside it, and "Fill in an example" fills it in one click. "Fill in an example" keeps the institution already chosen and uses its city. The new cause opens at once with me as its first supporter, and a simulated coworker joins it within about 10 seconds (if it has a place to spare: coworkers never take the last one). A new institution is in the list for the next proposal.
+
+The logic (filters, order, the form's checks) is in `src/pages/causes/board.ts`, with its tests.
+
+The address says what is open, so it survives a reload and can be shared (other parameters, like `?demo`, stay):
+
+- `/causes?cause=<id>`: that cause's detail; an unknown id shows the board with a short notice.
+- `/causes?propose`: the form; `/causes?propose=<institution id>` with that institution chosen. An unknown id shows the board.
 
 ## Institutions page
 
-`/institutions`, in the menu between Square and World, lists every institution with who it helps, its city and how many causes it has open (open or full, as on the Square). Those with open causes come first, and chips filter by who they help. Institutions someone added while proposing a cause are in the list too.
+`/institutions`, last in the menu, lists every institution with who it helps, its city and how many causes it has in progress (open or full, as the World Map counts them). Those with open causes come first, and chips filter by who they help. Institutions someone added while proposing a cause are in the list too.
 
-`/institutions?institution=<id>` shows one institution: what it does and its story, its open causes (title, date, supporters out of needed; each opens at `/square?cause=<id>`), what the company has already done with it (newest first), and everyone who has supported any of its causes, once each, with no counts. "Propose a cause for this institution" goes to `/square?propose=<id>`. An unknown id shows the list with a notice. Both say the institutions are samples. The sorting and grouping are in `src/pages/institutions/institutions.ts`.
+`/institutions?institution=<id>` shows one institution: what it does and its story, its causes in progress (title, date, supporters out of needed; each opens at `/causes?cause=<id>`), what the company has already done with it (newest first), and everyone who has supported any of its causes, once each, with no counts. "Propose a cause for this institution" goes to `/causes?propose=<id>`. An unknown id shows the list with a notice. Both say the institutions are samples. The sorting and grouping are in `src/pages/institutions/institutions.ts`.
 
 ## Institutions and causes
 
@@ -67,14 +104,14 @@ All four are in the store, and are the only way to change causes:
 
 | Action | | Rule |
 | --- | --- | --- |
-| Propose | `proposeCause(cause, institution)` | `institution` is an existing institution's id, or a new one given by `{ name, helps, cityId }` (a catalogue city). Returns the new cause's id; I am its proposer and it starts open with no supporters. |
+| Propose | `proposeCause(cause, institution)` | `institution` is an existing institution's id, or a new one given by `{ name, helps, cityId }` (a catalogue city). Returns the new cause's id; I am its proposer and it starts open with no supporters (the propose form then supports it for me). |
 | Support | `supportCause(causeId)` | Only an open cause, and only once per person. The last place makes it full. |
 | Stop supporting | `stopSupporting(causeId)` | Only a cause I support that is not done. A full cause becomes open again. |
 | Mark done | `markDone(causeId, achieved)` | Only the person who proposed it, and only once. A done cause accepts no one and no one leaves it. |
 
 An action that is not allowed changes nothing.
 
-Simulated coworkers now and then support an open cause, which shows in the recent activity. They never take a cause's last place: that one is left for people.
+Simulated coworkers now and then support an open cause, which shows in the recent activity. They never take a cause's last place: that one is left for people. A cause I propose gets its first coworker within 10 seconds of simulation time, if it has a place to spare.
 
 ### Sample data
 
@@ -82,7 +119,7 @@ Simulated coworkers now and then support an open cause, which shows in the recen
 
 ## The World Map
 
-`/world` shows where the company gives back. Cities with an institution or a cause stand out; the rest stay a faint background. A ring means causes there need help (open or full), a star means causes done there, and a city can show both; the legend explains them. Choosing a city (click, tap, or Tab and Enter) opens its institutions and their causes there, each with its state and how many support it (and what a done one achieved), then the local time. A cause links to `/square?cause=<id>`, an institution to `/institutions?institution=<id>`; a city with no causes links to the Square to propose one. Remote causes are linked above the map. The map only shows and links: it does not support or propose anything.
+`/world` shows where the company gives back. Cities with an institution or a cause stand out; the rest stay a faint background. A ring means causes there need help (open or full), a star means causes done there, and a city can show both; the legend explains them. Choosing a city (click, tap, or Tab and Enter) opens its institutions and their causes there, each with its state and how many support it (and what a done one achieved), then the local time. A cause links to `/causes?cause=<id>`, an institution to `/institutions?institution=<id>`; a city with no causes links to the board of causes to propose one. Remote causes are linked above the map. The map only shows and links: it does not support or propose anything.
 
 The totals at the top (causes done, people who supported a cause, institutions helped and cities reached) are labelled as sample figures: they come from the sample data plus what you do in your browser. A person counts once however many causes they supported, and a full cause is still in progress, not done (`givingTotals` in `src/pages/world/map.ts`). Cities that are close together are nudged apart on the map so no mark hides another.
 
@@ -97,7 +134,7 @@ On load the world starts fresh and my actions are applied again over it, so ever
 
 ## The shared world
 
-Every screen reads the same simulated world, so the Square, the Map and the ticker always agree. Types are in `src/world/types.ts`.
+Every screen reads the same simulated world, so the board of causes, the Map and the ticker always agree. Types are in `src/world/types.ts`.
 
 - **Company**: `COMPANY_NAME` in `src/world/company.ts`. Everyone in the data is a coworker at this one company.
 - **Catalogues** (`src/world/catalog.ts`): `HELPED` and `HELP_KINDS` (each `{ id, label, emoji }`, kinds with a `description`), and `AVATAR_FACES` / `AVATAR_COLORS` for building an `AvatarSpec`.

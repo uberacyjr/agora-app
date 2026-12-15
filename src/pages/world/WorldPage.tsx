@@ -2,14 +2,12 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Ticker } from '../../touches/Ticker'
 import { DEMO } from '../../world/demo'
-import { useWorld } from '../../world/store'
+import { ME, useWorld } from '../../world/store'
 import { CityPanel } from './CityPanel'
 import {
   BORDERS_PATH, CITY_POSITIONS, GRATICULE_PATH, LABEL_SIDES, LAND_PATH, MAP_HEIGHT, MAP_TOP, MAP_WIDTH, cityGiving, givingTotals, isNight,
 } from './map'
 import styles from './WorldPage.module.css'
-
-const showMine = (el: HTMLElement | null) => el?.scrollIntoView({ inline: 'center', block: 'nearest' })
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -22,6 +20,7 @@ export function WorldPage() {
   const [openedAt, setOpenedAt] = useState(0)
   const myCityId = useWorld((s) => s.me?.cityId)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [legendOpen, setLegendOpen] = useState(false)
   const clock = useWorld((s) => s.clock)
   // Real time, not the store clock, which falls behind while the tab is in the background;
   // but the demo always shows the same hour.
@@ -33,6 +32,13 @@ export function WorldPage() {
   useEffect(() => {
     if (openedAt) panelRef.current?.focus()
   }, [openedAt])
+
+  useEffect(() => {
+    if (!legendOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setLegendOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [legendOpen])
 
   useEffect(() => {
     if (!selectedId) return
@@ -67,38 +73,50 @@ export function WorldPage() {
             </div>
           ))}
         </dl>
-        <p className={styles.sample}>Sample figures, plus what you do in this browser.</p>
+        {/* The note, the legend and the remote causes share one line at the top, so the map keeps the room. */}
+        <div className={styles.bar}>
+          <p className={styles.sample}>Sample figures, plus what you do in this browser.</p>
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-expanded={legendOpen}
+            aria-controls="map-legend"
+            onClick={() => setLegendOpen(!legendOpen)}
+          >
+            <span aria-hidden="true">ⓘ</span> What the marks mean
+          </button>
+          {remote.length > 0 && (
+            <p className={styles.remote}>
+              Remote causes:{' '}
+              {remote.map((c, i) => (
+                <span key={c.id}>
+                  {i > 0 && ' · '}
+                  <Link to={`/causes?cause=${c.id}${DEMO ? '&demo' : ''}`}>{c.title}</Link>
+                  {c.state === 'done' && ' ✦'}
+                </span>
+              ))}
+            </p>
+          )}
+          <ul id="map-legend" className={styles.legend} aria-label="Legend" hidden={!legendOpen}>
+            <li>
+              <span className={`${styles.key} ${styles.keyNeeds}`} aria-hidden="true" /> Ring: causes need help
+            </li>
+            <li>
+              <span className={`${styles.key} ${styles.keyDone}`} aria-hidden="true">
+                ✦
+              </span>{' '}
+              Star: causes done together
+            </li>
+            <li>
+              <span className={`${styles.key} ${styles.keyInstitution}`} aria-hidden="true" /> Bright light: an institution
+            </li>
+            <li>
+              <span className={`${styles.key} ${styles.keyQuiet}`} aria-hidden="true" /> Faint light: no causes yet
+            </li>
+          </ul>
+        </div>
       </header>
       <Ticker />
-      <ul className={styles.legend} aria-label="Legend">
-        <li>
-          <span className={`${styles.key} ${styles.keyNeeds}`} aria-hidden="true" /> Ring: causes need help
-        </li>
-        <li>
-          <span className={`${styles.key} ${styles.keyDone}`} aria-hidden="true">
-            ✦
-          </span>{' '}
-          Star: causes done together
-        </li>
-        <li>
-          <span className={`${styles.key} ${styles.keyInstitution}`} aria-hidden="true" /> Bright light: an institution
-        </li>
-        <li>
-          <span className={`${styles.key} ${styles.keyQuiet}`} aria-hidden="true" /> Faint light: no causes yet
-        </li>
-      </ul>
-      {remote.length > 0 && (
-        <p className={styles.remote}>
-          Remote causes:{' '}
-          {remote.map((c, i) => (
-            <span key={c.id}>
-              {i > 0 && ' · '}
-              <Link to={`/square?cause=${c.id}`}>{c.title}</Link>
-              {c.state === 'done' && ' ✦'}
-            </span>
-          ))}
-        </p>
-      )}
       <div className={styles.frame}>
         <div className={styles.map} style={{ '--aspect': MAP_WIDTH / MAP_HEIGHT } as CSSProperties}>
           <svg className={styles.geography} viewBox={`0 ${MAP_TOP} ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true">
@@ -120,8 +138,6 @@ export function WorldPage() {
             return (
               <button
                 key={city.id}
-                // On phones the map is wider than the screen: start with my city in view.
-                ref={isMine ? showMine : undefined}
                 type="button"
                 className={[
                   styles.city,
@@ -148,7 +164,14 @@ export function WorldPage() {
                   <span className={styles.halo} style={{ animationDelay: `${(i * -1.7) % 5}s` }} />
                 </span>
                 {giving.done > 0 && (
-                  <span className={styles.star} aria-hidden="true">
+                  <span
+                    className={
+                      causes.some((c) => c.cityId === city.id && c.state === 'done' && c.proposedBy === ME)
+                        ? `${styles.star} ${styles.mineDone}`
+                        : styles.star
+                    }
+                    aria-hidden="true"
+                  >
                     ✦
                   </span>
                 )}

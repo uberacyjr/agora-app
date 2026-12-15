@@ -1,0 +1,113 @@
+.page {
+  width: min(1040px, 100% - 2 * var(--space-4));
+  margin: 0 auto;
+  padding: var(--space-5) 0 var(--space-7);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.lead {
+  max-width: 36em;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.sample {
+  margin: var(--space-3) 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--gold-soft);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-4) 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.helps {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.helps select {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--stone);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--navy);
+  font: inherit;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xl);
+}
+
+.count {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--marble-shade);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.apart {
+  margin-top: var(--space-7);
+}
+
+.empty {
+  padding: var(--space-5);
+  border: 1px dashed var(--stone);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}

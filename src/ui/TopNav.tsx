@@ -14,14 +14,14 @@ export function TopNav() {
     <header className={styles.nav}>
       <span className={styles.brand}>Agora</span>
       <nav className={styles.links} aria-label="Main">
-        <NavLink to={{ pathname: '/square', search }} className={linkClass}>
-          Square
-        </NavLink>
-        <NavLink to={{ pathname: '/institutions', search }} className={linkClass}>
-          Institutions
+        <NavLink to={{ pathname: '/causes', search }} className={linkClass}>
+          Causes
         </NavLink>
         <NavLink to={{ pathname: '/world', search }} className={linkClass}>
           World
+        </NavLink>
+        <NavLink to={{ pathname: '/institutions', search }} className={linkClass}>
+          Institutions
         </NavLink>
       </nav>
       {me && (

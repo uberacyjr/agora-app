@@ -25,9 +25,11 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
       if (e.key !== 'Tab') return
-      // Buttons are the only controls drawers hold. From anywhere outside, Tab comes back in.
-      const buttons = [...drawerRef.current!.querySelectorAll('button')]
-      const [from, to] = e.shiftKey ? [buttons[0], buttons.at(-1)!] : [buttons.at(-1)!, buttons[0]]
+      // From the last control, or from anywhere outside, Tab comes back in.
+      const controls = [
+        ...drawerRef.current!.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea'),
+      ].filter((el) => !(el as HTMLButtonElement).disabled)
+      const [from, to] = e.shiftKey ? [controls[0], controls.at(-1)!] : [controls.at(-1)!, controls[0]]
       if (document.activeElement !== from && drawerRef.current!.contains(document.activeElement)) return
       e.preventDefault()
       to.focus()

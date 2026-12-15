@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { InstitutionsPage } from './pages/institutions/InstitutionsPage'
 import { SquarePage } from './pages/square/SquarePage'
 import { StyleguidePage } from './pages/styleguide/StyleguidePage'
 import { WelcomePage } from './pages/welcome/WelcomePage'
@@ -48,6 +49,7 @@ export function App() {
         <Route path="/welcome" element={hasProfile ? <Redirect to="/square" /> : <WelcomePage />} />
         <Route element={<ProfileLayout />}>
           <Route path="/square" element={<SquarePage />} />
+          <Route path="/institutions" element={<InstitutionsPage />} />
           {/* The Office is gone; old links land on the Square. */}
           <Route path="/office" element={<Redirect to="/square" />} />
           <Route

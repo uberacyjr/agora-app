@@ -28,7 +28,7 @@ Add `?demo` to any address to record a video where every take is the same: https
 2. Push or merge to `main`. `.github/workflows/deploy.yml` builds and deploys; follow it in the Actions tab (it can also be started there by hand with "Run workflow").
 3. Open https://uberacyjr.github.io/agora-app/.
 
-The app is served as the project site under `/agora-app/` (`base` in `vite.config.ts`, router `basename` from `import.meta.env.BASE_URL`). Pages has no SPA fallback, so the build copies `index.html` to `welcome.html`, `square.html`, `office.html` (old links to the Office, which now lead to the Square) and `world.html`, which Pages serves at `/agora-app/square` and so on, and to `404.html` for any other address. A new route needs its copy too (`build` in `package.json`), or it opens with a 404 status.
+The app is served as the project site under `/agora-app/` (`base` in `vite.config.ts`, router `basename` from `import.meta.env.BASE_URL`). Pages has no SPA fallback, so the build copies `index.html` to `welcome.html`, `square.html`, `institutions.html`, `office.html` (old links to the Office, which now lead to the Square) and `world.html`, which Pages serves at `/agora-app/square` and so on, and to `404.html` for any other address. A new route needs its copy too (`build` in `package.json`), or it opens with a 404 status.
 
 The link preview shown by chat apps is in `index.html`, with absolute addresses; its image is `public/preview.jpg` (1200×630).
 
@@ -36,13 +36,19 @@ The link preview shown by chat apps is in `index.html`, with absolute addresses;
 
 - `src/theme/tokens.css`: design tokens (palette, fonts, type scale, spacing, radii, shadows). Use the CSS variables, not raw hex.
 - `src/ui/`: shared primitives: `Button`, `Card`, `Chip`, `Avatar`, `Drawer`, `ToastContainer` + `toast()`, `TopNav`, `Footer`.
-- `src/pages/<route>/`: one folder per route (`welcome`, `square`, `world`, `styleguide`). Each screen's work stays in its own folder.
+- `src/pages/<route>/`: one folder per route (`welcome`, `square`, `institutions`, `world`, `styleguide`). Each screen's work stays in its own folder.
 - `src/touches/`: the activity ticker and the demo settings, shared by the Square and the World Map.
 - `src/world/`: the shared world, below.
 
-Routes: `/welcome`, `/square`, `/world` (and `/styleguide`). `/office` redirects to `/square`. Without a stored profile, every route except `/styleguide` redirects to `/welcome`; with one, `/` and `/welcome` go to `/square`. Onboarding asks for a name, an avatar and a city.
+Routes: `/welcome`, `/square`, `/institutions`, `/world` (and `/styleguide`). `/office` redirects to `/square`. Without a stored profile, every route except `/styleguide` redirects to `/welcome`; with one, `/` and `/welcome` go to `/square`. Onboarding asks for a name, an avatar and a city.
 
-Addresses for the screens still to come: `/square?cause=<id>` opens a cause, `/institutions?institution=<id>` an institution.
+Addresses for the screens still to come: `/square?cause=<id>` opens a cause, `/square?propose=<institution id>` opens the form to propose a cause with that institution chosen.
+
+## Institutions page
+
+`/institutions`, in the menu between Square and World, lists every institution with who it helps, its city and how many causes it has open (open or full, as on the Square). Those with open causes come first, and chips filter by who they help. Institutions someone added while proposing a cause are in the list too.
+
+`/institutions?institution=<id>` shows one institution: what it does and its story, its open causes (title, date, supporters out of needed; each opens at `/square?cause=<id>`), what the company has already done with it (newest first), and everyone who has supported any of its causes, once each, with no counts. "Propose a cause for this institution" goes to `/square?propose=<id>`. An unknown id shows the list with a notice. Both say the institutions are samples. The sorting and grouping are in `src/pages/institutions/institutions.ts`.
 
 ## Institutions and causes
 

@@ -42,7 +42,7 @@ The whole story works with the keyboard alone: Tab to move, Enter or Space to pr
 
 The preview runs in one browser. To make it the company’s tool:
 
-- **A shared database** behind a small API, so everyone sees the same institutions and causes, and supports, proposals and done marks are saved for everyone instead of in one browser. The four actions in the store (below) are the calls it needs.
+- **A shared database** behind a small API, so everyone sees the same institutions and causes, and new institutions, supports, proposals and done marks are saved for everyone instead of in one browser. The five actions in the store (below) are the calls it needs.
 - **Approval of causes and institutions**: someone in the company checks a new institution (that it is a real nonprofit that helps vulnerable people) and a new cause before it is on the board, and can take one down.
 - **Sign-in** with the company’s accounts, so each person is who they say they are, and only the person who proposed a cause can mark it as done.
 
@@ -85,11 +85,13 @@ The address says what is open, so it survives a reload and can be shared (other 
 
 `/institutions`, last in the menu, lists institutions with who they help, their city and how many causes they have in progress (open or full, as the World Map counts them). It opens on **My country** (the country of my profile's city), and "Everywhere" lists every institution. Those with open causes come first, and chips filter by who they help. Institutions someone added while proposing a cause are in the list too. When my country has none (or none helping the chosen people), the page says so and offers Everywhere, the World Map and "Propose a cause"; `?institution=<id>` opens any institution, whatever its country.
 
+**Add an institution**, next to the heading, adds one without proposing a cause. It opens a drawer at `/institutions?add`, so a reload keeps it open (other parameters such as `?demo` stay). The form asks for the name, who it helps, its city (from the city catalogue, as in the propose form) and what it does in one line (up to 140 characters); its story (up to 600 characters) and contact (address, state / region, phone and email, checked as in the propose form only when filled in) are optional. A name already in the list, ignoring case and spaces, is refused with a link to that institution. Each field says what to fix beside it, and the focus goes to the first one; "Fill in an example" fills in a fictional institution. Once added, the drawer closes and the new institution's page opens with a thank-you, its contact, "No causes yet" and "Propose a cause for this institution". It is in the list, in the propose form's list, and in its city's panel on the World Map, with no ring or star until it has a cause. The form's checks are in `src/pages/institutions/institutionDraft.ts`, which the propose form shares for a new institution; the field pieces are in `src/ui/Field.tsx` and `src/ui/fieldProps.ts`.
+
 `/institutions?institution=<id>` shows one institution: what it does and its story, a Contact block (address, city, state / region, country, a `tel:` phone and a `mailto:` email, or "No contact details yet" when it has none), its causes in progress (title, date, supporters out of needed; each opens at `/causes?cause=<id>`), what the company has already done with it (newest first), and everyone who has supported any of its causes, once each, with no counts. "Propose a cause for this institution" goes to `/causes?propose=<id>`. An unknown id shows the list with a notice. Both say the institutions are samples, and the contact says it is a sample too. The sample contacts are fictional so nobody reaches a real stranger: invented streets, emails on the reserved `example.org` domain, and phones that ring nobody (`555-01xx` in Canada and the United States, a subscriber number of zeros elsewhere). The sorting and grouping are in `src/pages/institutions/institutions.ts`.
 
 ## Institutions and causes
 
-- **Institution**: a nonprofit that helps vulnerable people: `{ id, name, does, helps, cityId, story, address?, state?, phone?, email? }`. The contact fields are optional; `state` is the free-text "State / region", and city and country come from `cityId`. `does` is what it does, `story` a few lines about it; both are `''` for an institution someone added by name. `helps` is one of `HELPED` in `src/world/catalog.ts`: `children`, `older-people`, `disabilities`, `refugees`, `homeless`, `hungry` (families short of food).
+- **Institution**: a nonprofit that helps vulnerable people: `{ id, name, does, helps, cityId, story, address?, state?, phone?, email? }`. The contact fields are optional; `state` is the free-text "State / region", and city and country come from `cityId`. `does` is what it does, `story` a few lines about it; both are `''` for an institution someone added by name in the propose form (one added with "Add an institution" has `does`, and `story` if given). `helps` is one of `HELPED` in `src/world/catalog.ts`: `children`, `older-people`, `disabilities`, `refugees`, `homeless`, `hungry` (families short of food).
 - **Cause**: something an institution needs, which coworkers can help with: `{ id, institutionId, title, description, cityId, date, kind, needed, proposedBy, supporters, state, achieved? }`.
   - `description` says what is needed, how many people, and what it achieves.
   - `cityId` is a catalogue city, or `null` for a remote cause.
@@ -98,13 +100,14 @@ The address says what is open, so it survives a reload and can be shared (other 
   - `needed` people; `supporters` are person ids, `ME` (`'me'`) for me. `proposedBy` is a person id or `ME`.
   - `state`: `open` takes supporters; `full` has `needed` of them; `done` happened, and `achieved` says in a line what it achieved.
 
-### The four actions
+### The actions
 
-All four are in the store, and are the only way to change causes:
+All five are in the store, and are the only way to change institutions and causes:
 
 | Action | | Rule |
 | --- | --- | --- |
 | Propose | `proposeCause(cause, institution)` | `institution` is an existing institution's id, or a new one given by `{ name, helps, cityId }` (a catalogue city). Returns the new cause's id; I am its proposer and it starts open with no supporters (the propose form then supports it for me). |
+| Add an institution | `addInstitution(institution)` | `{ name, helps, cityId }` and, optionally, `does`, `story`, `address`, `state`, `phone`, `email`. Returns the new id (`my-institution-<n>`, the first one free); it starts with no causes. Proposing for a new institution adds it the same way. |
 | Support | `supportCause(causeId)` | Only an open cause, and only once per person. The last place makes it full. |
 | Stop supporting | `stopSupporting(causeId)` | Only a cause I support that is not done. A full cause becomes open again. |
 | Mark done | `markDone(causeId, achieved)` | Only the person who proposed it, and only once. A done cause accepts no one and no one leaves it. |
@@ -128,7 +131,7 @@ The totals at the top (causes done, people who supported a cause, institutions h
 One localStorage entry, `agora-profile`:
 
 - `me`: my name, avatar and city.
-- `actions`: the causes and institutions I proposed, and my supports, stops and done marks, in order.
+- `actions`: the causes I proposed, the institutions I added (with a cause or on their own), and my supports, stops and done marks, in order. States saved before institutions could be added on their own load and replay as before.
 
 On load the world starts fresh and my actions are applied again over it, so everything I did is there after a reload. "Start over" clears both, and the world starts again without them. Profiles saved by earlier versions open without onboarding: only their name, avatar and city are kept.
 
@@ -156,7 +159,7 @@ Don't filter or map inside the selector: it would return a new array every time,
 | `people: Person[]` | `name`, `avatar`, `cityId` |
 | `cities: City[]` | coordinates, `timezone`, `baseCount`, live `count` (follows the city's local working hours) |
 | `globalCount` | sum of the city counts, in the thousands |
-| `institutions: Institution[]`, `causes: Cause[]` | as above; change them only with the four actions |
+| `institutions: Institution[]`, `causes: Cause[]` | as above; change them only with the five actions |
 | `events: ActivityEvent[]` | newest first, capped at 50; each is `{ id, at, type: 'support', personId, causeId }`; `id` increases, so "new since" checks can compare ids |
 | `clock` | simulation time (ms epoch); runs `speed` times faster than real time |
 | `paused`, `speed`, `seed` | `setPaused(b)`, `setSpeed(n)`, `reseed(n, now?)` (restarts the world and applies my actions again; the same seed and the same actions replay the same support) |

@@ -28,6 +28,7 @@ export interface SimState {
 /** What I can do; the store keeps the list, so a reload replays it over a new world. */
 export type MyAction =
   | { type: 'propose'; cause: Cause; institution?: Institution }
+  | { type: 'add-institution'; institution: Institution }
   | { type: 'support' | 'unsupport'; causeId: string }
   | { type: 'done'; causeId: string; achieved: string }
 
@@ -99,7 +100,7 @@ function supported(cause: Cause, personId: string): Cause {
   return { ...cause, supporters, state: supporters.length === cause.needed ? 'full' : 'open' }
 }
 
-function changed(cause: Cause, action: Exclude<MyAction, { type: 'propose' }>): Cause {
+function changed(cause: Cause, action: Exclude<MyAction, { type: 'propose' | 'add-institution' }>): Cause {
   switch (action.type) {
     case 'support':
       return supported(cause, ME)
@@ -136,6 +137,10 @@ export function apply<T extends SimState>(state: T, action: MyAction): T {
       causes: [...state.causes, cause],
       nextSupportAt: Math.min(state.nextSupportAt, state.clock + FIRST_COWORKER_IN),
     }
+  }
+  if (action.type === 'add-institution') {
+    if (state.institutions.some((i) => i.id === action.institution.id)) return state
+    return { ...state, institutions: [...state.institutions, action.institution] }
   }
   const cause = state.causes.find((c) => c.id === action.causeId)
   const next = cause && changed(cause, action)

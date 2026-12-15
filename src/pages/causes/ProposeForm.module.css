@@ -21,52 +21,6 @@
   font-size: var(--text-sm);
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.field label,
-.group legend {
-  font-weight: 600;
-}
-
-.input {
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--ink-muted);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--navy);
-  font: inherit;
-}
-
-textarea.input {
-  resize: vertical;
-}
-
-.input[aria-invalid='true'] {
-  border-color: var(--terracotta);
-}
-
-.error {
-  min-height: 1.25em;
-  color: var(--terracotta);
-  font-size: var(--text-sm);
-}
-
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
 .kinds {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));

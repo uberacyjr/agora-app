@@ -1,4 +1,4 @@
-import type { Cause, CauseState, HelpedId, HelpKind, Institution } from '../types'
+import type { Cause, CauseState, HelpedId, HelpKind, Institution, Verification } from '../types'
 
 // Names are invented, so the app never implies a partnership that does not exist.
 type InstitutionRow = [id: string, name: string, helps: HelpedId, cityId: string, does: string, story: string]
@@ -80,8 +80,46 @@ const CONTACTS: Record<string, Contact> = {
   'southside-supper': { address: '812 Larkspur Avenue', state: 'Illinois', phone: '+1 312-555-0117', email: 'hello@southside-supper.example.org' },
 }
 
+const CHECKED_AT = '2026-12-01T10:00:00Z'
+
+/** Every check passed; the found values below are as fictional as the contacts. */
+const VERIFIED: Verification = {
+  status: 'verified',
+  checkedAt: CHECKED_AT,
+  checks: [
+    { what: 'existence', result: 'ok', reason: 'Found in the registry of nonprofits, active.' },
+    { what: 'address', result: 'ok', reason: 'The registry lists the same address.' },
+    { what: 'phone', result: 'ok', reason: 'The number answers with the institution’s name.' },
+    { what: 'email', result: 'ok', reason: 'The domain is the institution’s own and accepts mail.' },
+  ],
+}
+
+// Sample results of the simulated check, so every status can be seen; institutions not listed are verified.
+const VERIFICATIONS: Record<string, Verification> = {
+  'saffron-pantry': {
+    status: 'needs-fixes',
+    checkedAt: CHECKED_AT,
+    checks: [
+      VERIFIED.checks[0],
+      VERIFIED.checks[1],
+      { what: 'phone', result: 'wrong', reason: 'The registry lists another number; this one looks mistyped.', found: '+91 000 000 109' },
+      VERIFIED.checks[3],
+    ],
+  },
+  'southside-supper': {
+    status: 'unconfirmed',
+    checkedAt: CHECKED_AT,
+    checks: [
+      { what: 'existence', result: 'unknown', reason: 'No registry lists a nonprofit with this name in Illinois.' },
+      { what: 'address', result: 'unknown', reason: 'The address exists, but nothing links it to the institution.' },
+      VERIFIED.checks[2],
+      { what: 'email', result: 'unknown', reason: 'The mail server did not answer.' },
+    ],
+  },
+}
+
 export const INSTITUTIONS: Institution[] = INSTITUTION_ROWS.map(([id, name, helps, cityId, does, story]) => ({
-  id, name, helps, cityId, does, story, ...CONTACTS[id],
+  id, name, helps, cityId, does, story, ...CONTACTS[id], verification: VERIFICATIONS[id] ?? VERIFIED,
 }))
 
 type CauseRow = [

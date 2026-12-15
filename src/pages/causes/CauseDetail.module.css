@@ -1,0 +1,141 @@
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.detail p,
+.detail h3 {
+  margin: 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.institution {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--marble-shade);
+}
+
+.institution h3 {
+  font-size: var(--text-lg);
+}
+
+.detail .count {
+  position: relative;
+  display: inline-block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.bar {
+  display: block;
+  height: 8px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--marble-shade);
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--terracotta);
+  transition: width 0.4s ease-out;
+}
+
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.finish {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  align-self: stretch;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--navy);
+  font: inherit;
+}
+
+.error {
+  min-height: 1.5em;
+  color: var(--terracotta);
+  font-size: var(--text-sm);
+}
+
+.thanks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--olive-soft);
+  animation: arrive 0.4s ease-out;
+}
+
+.achieved {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thanks {
+    animation: none;
+  }
+
+  .bar > span {
+    transition: none;
+  }
+}

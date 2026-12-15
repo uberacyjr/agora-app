@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node -e \"for (const page of ['404','welcome','square','institutions','office','world']) require('fs').copyFileSync('dist/index.html','dist/'+page+'.html')\"",
+    "build": "tsc -b && vite build && node -e \"for (const page of ['404','welcome','causes','square','institutions','office','world']) require('fs').copyFileSync('dist/index.html','dist/'+page+'.html')\"",
     "typecheck": "tsc -b",
     "lint": "oxlint",
     "test": "vitest run",

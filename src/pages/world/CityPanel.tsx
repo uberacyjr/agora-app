@@ -1,5 +1,6 @@
 import type { Ref } from 'react'
 import { Link } from 'react-router-dom'
+import { DEMO } from '../../world/demo'
 import { useWorld } from '../../world/store'
 import type { City } from '../../world/types'
 import styles from './CityPanel.module.css'
@@ -14,6 +15,9 @@ interface CityPanelProps {
   side: 'left' | 'right'
   onClose: () => void
 }
+
+/** Keeps `?demo`, as the other pages do. */
+const demo = DEMO ? '&demo' : ''
 
 const STATE_LABELS = { open: 'Open', full: 'Full', done: 'Done ✦' }
 
@@ -39,21 +43,21 @@ export function CityPanel({ ref, city, now, isMine, side, onClose }: CityPanelPr
       </p>
       {giving.needing + giving.done === 0 && (
         <p className={styles.nobody}>
-          No causes here yet. <Link to="/square">Propose one in the Square</Link>
+          No causes here yet. <Link to={`/causes${demo && '?demo'}`}>Propose one</Link>
         </p>
       )}
       {giving.institutions.length > 0 && (
         <ul className={styles.institutions}>
           {giving.institutions.map(({ institution, causes }) => (
             <li key={institution.id}>
-              <Link className={styles.institution} to={`/institutions?institution=${institution.id}`}>
+              <Link className={styles.institution} to={`/institutions?institution=${institution.id}${demo}`}>
                 {institution.name}
               </Link>
               {causes.length > 0 && (
                 <ul className={styles.causes}>
                   {causes.map((cause) => (
                     <li key={cause.id}>
-                      <Link to={`/square?cause=${cause.id}`}>{cause.title}</Link>
+                      <Link to={`/causes?cause=${cause.id}${demo}`}>{cause.title}</Link>
                       <span className={styles.meta}>
                         {STATE_LABELS[cause.state]} ·{' '}
                         {cause.state === 'done'

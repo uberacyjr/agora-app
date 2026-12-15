@@ -85,16 +85,57 @@
   font-style: italic;
 }
 
+.bar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+}
+
+.toggle {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--night-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.toggle:hover,
+.toggle[aria-expanded='true'] {
+  color: var(--night-text);
+}
+
+/* Shown on demand, over the top of the map, so the map keeps its size. */
 .legend {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 50%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-1) var(--space-5);
+  width: max-content;
+  max-width: 100%;
   margin: 0;
-  padding: 0;
-  color: var(--night-muted);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid #4a6391;
+  border-radius: var(--radius-md);
+  background: rgb(14 24 44 / 0.95);
+  color: var(--night-text);
   font-size: var(--text-sm);
   list-style: none;
+  transform: translateX(-50%);
+}
+
+.legend[hidden] {
+  display: none;
 }
 
 .legend li {
@@ -260,6 +301,23 @@
   pointer-events: none;
 }
 
+/* A star for a cause I marked done lights up when the map opens. */
+.mineDone {
+  animation: light-up 2.4s ease-out 0.4s both;
+}
+
+@keyframes light-up {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(3);
+    opacity: 1;
+    text-shadow: 0 0 2cqw rgb(var(--glow));
+  }
+}
+
 .light::after {
   content: '';
   position: absolute;
@@ -361,12 +419,13 @@
   }
 
   .halo,
-  .loading {
+  .loading,
+  .mineDone {
     animation: none;
   }
 }
 
-/* Phones: the map fills the height and scrolls sideways instead of shrinking to a strip. */
+/* Phones: the map takes the whole width, with no sideways scrolling. */
 @media (max-width: 720px) {
   .page {
     padding-inline: var(--space-4);
@@ -374,11 +433,5 @@
 
   .frame {
     margin: 0 calc(-1 * var(--space-4));
-    place-items: center start;
-    overflow-x: auto;
-  }
-
-  .map {
-    width: max(100cqw, min(900px, 100cqh * var(--aspect)));
   }
 }

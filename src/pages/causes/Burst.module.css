@@ -1,0 +1,35 @@
+.burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+/* Each emoji flies out on its own angle, rises a little, and fades. */
+.burst > span {
+  --angle: calc(var(--i) / var(--n) * 360deg);
+  position: absolute;
+  font-size: var(--text-lg);
+  opacity: 0;
+  animation: fly 0.9s ease-out;
+}
+
+@keyframes fly {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-56px) rotate(calc(-1 * var(--angle))) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burst {
+    display: none;
+  }
+}

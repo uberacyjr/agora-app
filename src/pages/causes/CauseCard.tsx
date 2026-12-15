@@ -37,7 +37,7 @@ export function CauseCard({ cause, to }: { cause: Cause; to: string }) {
         </Link>
       </h3>
       <p className={styles.institution}>
-        {institution.name} <VerificationBadge institution={institution} />
+        {institution.name} <VerificationBadge institution={institution} compact />
         <span className={styles.muted}>
           {' '}
           · <span aria-hidden="true">{helped.emoji}</span> {helped.label}

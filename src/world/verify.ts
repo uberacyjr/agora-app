@@ -2,12 +2,12 @@ import { useEffect, useReducer } from 'react'
 import { CITIES } from './data/cities'
 import type { Institution, Verification, VerificationCheck, VerificationStatus } from './types'
 
-/** The badge text of each status; the emoji is decoration, the label is what is read. */
-export const VERIFICATION_LABELS: Record<VerificationStatus, { label: string; emoji: string }> = {
-  verified: { label: 'Verified institution', emoji: '✓' },
-  'needs-fixes': { label: 'Needs fixes', emoji: '✎' },
-  unconfirmed: { label: 'Could not confirm', emoji: '?' },
-  checking: { label: 'Checking…', emoji: '⏳' },
+/** The badge text of each status; the badge's icon is decoration, the label is what is read. */
+export const VERIFICATION_LABELS: Record<VerificationStatus, { label: string }> = {
+  verified: { label: 'Verified institution' },
+  'needs-fixes': { label: 'Needs fixes' },
+  unconfirmed: { label: 'Could not confirm' },
+  checking: { label: 'Checking…' },
 }
 
 /** Until the first verification arrives. */

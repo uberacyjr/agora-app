@@ -1,6 +1,5 @@
 import { Button } from '../../ui/Button'
-import badgeStyles from '../../ui/VerificationBadge.module.css'
-import { VERIFICATION_LABELS } from '../../world/verify'
+import { VerificationMark } from '../../ui/VerificationBadge'
 import { checkSteps, type Check } from './useInstitutionCheck'
 import styles from './InstitutionCheck.module.css'
 
@@ -37,10 +36,7 @@ export function InstitutionCheck({
         {verification && (
           <>
             <p>
-              <span className={`${badgeStyles.badge} ${badgeStyles[verification.status]}`}>
-                <span aria-hidden="true">{VERIFICATION_LABELS[verification.status].emoji}</span>{' '}
-                {VERIFICATION_LABELS[verification.status].label}
-              </span>{' '}
+              <VerificationMark status={verification.status} />{' '}
               {verification.status === 'verified'
                 ? 'Everything checked out.'
                 : 'Fix what is marked, or go on as it is: it will show this mark.'}

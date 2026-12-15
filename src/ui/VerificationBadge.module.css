@@ -11,7 +11,47 @@
   line-height: 1.6;
   white-space: nowrap;
   vertical-align: middle;
+  /* Hug the content in flex columns and grids (the Institutions list item) alike. */
   align-self: flex-start;
+  justify-self: start;
+  width: fit-content;
+}
+
+/* Icon alone, in a small circle. */
+.badge.compact {
+  justify-content: center;
+  width: 1.75em;
+  height: 1.75em;
+  padding: 0;
+}
+
+.icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hand {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: turn 2s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand {
+    animation: none;
+  }
 }
 
 .badge.verified {
@@ -36,9 +76,4 @@
   background: var(--marble-shade);
   border-color: var(--stone);
   color: var(--ink-muted);
-}
-
-.badge.badge span {
-  color: inherit;
-  font-size: inherit;
 }

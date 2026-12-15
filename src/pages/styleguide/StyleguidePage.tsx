@@ -6,8 +6,10 @@ import { Chip } from '../../ui/Chip'
 import { Drawer } from '../../ui/Drawer'
 import { toast } from '../../ui/toast'
 import { TopNav } from '../../ui/TopNav'
+import { VerificationMark } from '../../ui/VerificationBadge'
 import { HELP_KINDS, HELPED } from '../../world/catalog'
 import { useWorld } from '../../world/store'
+import { VERIFICATION_LABELS } from '../../world/verify'
 import styles from './StyleguidePage.module.css'
 
 const PALETTE = [
@@ -108,6 +110,18 @@ export function StyleguidePage() {
           <div className={styles.row}>
             {HELP_KINDS.map((h) => (
               <Chip key={h.id} label={h.label} emoji={h.emoji} selected={picked.includes(h.id)} onClick={() => toggle(h.id)} />
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h2>Verification</h2>
+          <div className={styles.row}>
+            {(Object.keys(VERIFICATION_LABELS) as (keyof typeof VERIFICATION_LABELS)[]).map((status) => (
+              <span key={status} className={styles.row}>
+                <VerificationMark status={status} />
+                <VerificationMark status={status} compact />
+              </span>
             ))}
           </div>
         </section>

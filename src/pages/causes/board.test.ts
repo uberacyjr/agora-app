@@ -12,11 +12,12 @@ import {
   problemsWith,
   today,
   type Filters,
+  type Where,
 } from './board'
 
 const causes = sampleCauses(Date.UTC(2026, 11, 14, 12))
 const titles = (list: Cause[]) => list.map((c) => c.title)
-const EVERYWHERE: Filters = { ...NO_FILTERS, scope: 'everywhere' }
+const EVERYWHERE: Filters = { ...NO_FILTERS, where: 'everywhere' }
 const filter = (changes: Partial<Filters>, myCityId = 'lisbon') =>
   titles(filterCauses(causes, { ...EVERYWHERE, ...changes }, INSTITUTIONS, myCityId))
 const REMOTE_TITLES = ['English conversation by video', 'A website for the reading room']
@@ -36,22 +37,22 @@ describe('my country', () => {
   })
 
   it('counts every city of my country, not only mine', () => {
-    expect(filter({ scope: 'country' }, 'san-francisco')).toContain('Serving the Thursday dinner')
+    expect(filter({ where: 'country' }, 'san-francisco')).toContain('Serving the Thursday dinner')
   })
 
   it('shows only the remote causes where my country has none', () => {
-    expect(filter({ scope: 'country' }, 'tokyo')).toEqual(REMOTE_TITLES)
+    expect(filter({ where: 'country' }, 'tokyo')).toEqual(REMOTE_TITLES)
   })
 
   it('combines with the other filters', () => {
-    expect(filter({ scope: 'country', kind: 'skills' }, 'sao-paulo')).toEqual([...REMOTE_TITLES, 'CV clinic for newcomers'])
-    expect(filter({ scope: 'country', place: 'mine' }, 'chicago')).toEqual(['Serving the Thursday dinner'])
+    expect(filter({ where: 'country', kind: 'skills' }, 'sao-paulo')).toEqual([...REMOTE_TITLES, 'CV clinic for newcomers'])
+    expect(filter({ where: 'city', helps: 'hungry' }, 'chicago')).toEqual(['Serving the Thursday dinner'])
   })
 
   it('shows a cause I propose in my country at once, and one elsewhere only everywhere', () => {
     const mine = (id: string, cityId: string): Cause => ({ ...causes[0], id, cityId })
     const all = [...causes, mine('here', 'lima'), mine('there', 'tokyo')]
-    const ids = (scope: Filters['scope']) => filterCauses(all, { ...NO_FILTERS, scope }, INSTITUTIONS, 'lima').map((c) => c.id)
+    const ids = (where: Where) => filterCauses(all, { ...NO_FILTERS, where }, INSTITUTIONS, 'lima').map((c) => c.id)
     expect(ids('country')).toContain('here')
     expect(ids('country')).not.toContain('there')
     expect(ids('everywhere')).toEqual(expect.arrayContaining(['here', 'there']))
@@ -73,15 +74,15 @@ describe('filters', () => {
     expect(filter({ helps: 'older-people' })).toEqual(['A winter walk and fika', 'Video-call lessons', 'A Sunday of songs and stories'])
   })
 
-  it('filters by my city, remote or anywhere', () => {
-    expect(filter({ place: 'mine' })).toEqual(['Maths homework afternoons', 'A morning at the science museum'])
-    expect(filter({ place: 'remote' })).toEqual(REMOTE_TITLES)
-    expect(filter({ place: 'mine' }, 'tokyo')).toEqual([])
+  it('filters by my city, without the remote causes, or only the remote ones', () => {
+    expect(filter({ where: 'city' })).toEqual(['Maths homework afternoons', 'A morning at the science museum'])
+    expect(filter({ where: 'remote' })).toEqual(REMOTE_TITLES)
+    expect(filter({ where: 'city' }, 'tokyo')).toEqual([])
   })
 
   it('combines filters', () => {
-    expect(filter({ kind: 'skills', helps: 'children', place: 'remote' })).toEqual(['A website for the reading room'])
-    expect(filter({ kind: 'hands', place: 'remote' })).toEqual([])
+    expect(filter({ kind: 'skills', helps: 'children', where: 'remote' })).toEqual(['A website for the reading room'])
+    expect(filter({ kind: 'hands', where: 'remote' })).toEqual([])
   })
 })
 

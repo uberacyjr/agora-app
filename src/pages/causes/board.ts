@@ -2,17 +2,16 @@ import { CITIES } from '../../world/data/cities'
 import type { Cause, HelpedId, HelpKind, Institution } from '../../world/types'
 import { EMPTY_INSTITUTION, institutionProblems, type InstitutionDraft } from '../institutions/institutionDraft'
 
-export type Place = 'anywhere' | 'mine' | 'remote'
+/** My city's causes, my country's and the remote ones, every cause, or only the remote ones. */
+export type Where = 'city' | 'country' | 'everywhere' | 'remote'
 
 export interface Filters {
-  /** My country's causes and the remote ones, or every cause. */
-  scope: 'country' | 'everywhere'
+  where: Where
   kind: HelpKind | 'all'
   helps: HelpedId | 'all'
-  place: Place
 }
 
-export const NO_FILTERS: Filters = { scope: 'country', kind: 'all', helps: 'all', place: 'anywhere' }
+export const NO_FILTERS: Filters = { where: 'country', kind: 'all', helps: 'all' }
 
 export const countryOf = (cityId: string) => CITIES.find((c) => c.id === cityId)?.country
 
@@ -20,12 +19,11 @@ export const countryOf = (cityId: string) => CITIES.find((c) => c.id === cityId)
 export function filterCauses(causes: Cause[], filters: Filters, institutions: Institution[], myCityId: string) {
   const myCountry = countryOf(myCityId)
   return causes.filter((c) => {
-    if (filters.scope === 'country' && c.cityId !== null && countryOf(c.cityId) !== myCountry) return false
+    if (filters.where === 'city' && c.cityId !== myCityId) return false
+    if (filters.where === 'country' && c.cityId !== null && countryOf(c.cityId) !== myCountry) return false
+    if (filters.where === 'remote' && c.cityId !== null) return false
     if (filters.kind !== 'all' && c.kind !== filters.kind) return false
-    if (filters.helps !== 'all' && institutions.find((i) => i.id === c.institutionId)?.helps !== filters.helps) return false
-    if (filters.place === 'mine') return c.cityId === myCityId
-    if (filters.place === 'remote') return c.cityId === null
-    return true
+    return filters.helps === 'all' || institutions.find((i) => i.id === c.institutionId)?.helps === filters.helps
   })
 }
 

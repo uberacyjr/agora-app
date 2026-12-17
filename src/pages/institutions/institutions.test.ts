@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { INSTITUTIONS, sampleCauses } from '../../world/data/giving'
 import { apply, createSim, ME } from '../../world/engine'
 import type { HelpedId } from '../../world/types'
-import { institutionCauses, institutionList } from './institutions'
+import { institutionCauses, institutionList, resultCount } from './institutions'
 
 const NOW = Date.UTC(2026, 11, 14, 12)
 const causes = sampleCauses(NOW)
@@ -61,6 +61,32 @@ describe('institution list', () => {
       institution: { id: 'my-institution-1', name: 'Corner Shelter', helps: 'homeless', cityId: 'lisbon', does: '', story: '' },
     })
     expect(institutionList(sim.institutions, sim.causes, null, 'city', 'lisbon').map((e) => e.institution.id)).toContain('my-institution-1')
+  })
+})
+
+describe('searching institutions', () => {
+  const ids = (search: string) => institutionList(INSTITUTIONS, causes, null, 'everywhere', '', search).map((e) => e.institution.id)
+
+  it('finds them by name, city or what they do, whatever the case and accents', () => {
+    expect(ids('farolim')).toEqual(['farolim'])
+    expect(ids('LISBON')).toEqual(ids('').filter((id) => INSTITUTIONS.find((i) => i.id === id)!.cityId === 'lisbon'))
+    expect(ids('LISBON').length).toBeGreaterThan(0)
+    expect(ids('meals')).toEqual(expect.arrayContaining(['farolim', 'silverbirch']))
+    expect(ids('sao paulo')).toEqual(['bem-te-vi'])
+    expect(ids('sao paulo')).toEqual(ids('São Paulo'))
+    expect(ids('nothing like this')).toEqual([])
+  })
+
+  it('is everything when empty, and combines with the other filters', () => {
+    expect(ids('')).toEqual(institutionList(INSTITUTIONS, causes, null).map((e) => e.institution.id))
+    expect(institutionList(INSTITUTIONS, causes, 'children', 'country', 'lisbon', 'meals').map((e) => e.institution.id)).toEqual(['farolim'])
+    expect(institutionList(INSTITUTIONS, causes, 'older-people', 'everywhere', '', 'lisbon')).toEqual([])
+  })
+
+  it('counts the results', () => {
+    expect(resultCount(0)).toBe('Showing 0 results')
+    expect(resultCount(1)).toBe('Showing 1 result')
+    expect(resultCount(3)).toBe('Showing 3 results')
   })
 })
 

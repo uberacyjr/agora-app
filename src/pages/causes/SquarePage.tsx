@@ -9,7 +9,7 @@ import { HELP_KINDS, HELPED } from '../../world/catalog'
 import { COMPANY_NAME } from '../../world/company'
 import { DEMO } from '../../world/demo'
 import { useWorld } from '../../world/store'
-import type { HelpedId } from '../../world/types'
+import type { HelpedId, HelpKind } from '../../world/types'
 import { filterCauses, NO_FILTERS, orderBoard, type Filters, type Where } from './board'
 import { CauseCard } from './CauseCard'
 import { CauseDetail } from './CauseDetail'
@@ -77,18 +77,12 @@ export function SquarePage() {
       <header className={styles.header}>
         <div>
           <h1>Causes</h1>
-          <p className={styles.lead}>
-            These are the causes {COMPANY_NAME} supports together, and anyone in the company can lend a hand.
-          </p>
+          <p className={styles.lead}>Causes {COMPANY_NAME} supports together. Anyone can lend a hand.</p>
         </div>
         <Button onClick={() => go({ cause: null, propose: '' })}>
           <span aria-hidden="true">＋</span> Propose a cause
         </Button>
       </header>
-      <p className={styles.sample}>
-        <span aria-hidden="true">ⓘ</span> The institutions and causes here are samples. What you add is visible only in
-        your browser.
-      </p>
 
       {((causeId !== null && !cause) || (sharedText !== null && !shared)) && (
         <p className={styles.notice} role="status">
@@ -99,7 +93,9 @@ export function SquarePage() {
         </p>
       )}
 
-      <Ticker />
+      <div className={styles.activity}>
+        <Ticker />
+      </div>
 
       <section className={styles.filters} aria-label="Filter causes">
         <div role="group" aria-label="Where" className={styles.chips}>
@@ -107,18 +103,17 @@ export function SquarePage() {
             <Chip key={where} label={label} selected={filters.where === where} onClick={() => setFilters({ ...filters, where })} />
           ))}
         </div>
-        <div role="group" aria-label="Kind of help" className={styles.chips}>
-          <Chip label="Any help" selected={filters.kind === 'all'} onClick={() => setFilters({ ...filters, kind: 'all' })} />
-          {HELP_KINDS.map((k) => (
-            <Chip
-              key={k.id}
-              label={k.label}
-              emoji={k.emoji}
-              selected={filters.kind === k.id}
-              onClick={() => setFilters({ ...filters, kind: k.id })}
-            />
-          ))}
-        </div>
+        <label className={styles.helps}>
+          Help
+          <select value={filters.kind} onChange={(e) => setFilters({ ...filters, kind: e.target.value as HelpKind | 'all' })}>
+            <option value="all">Any help</option>
+            {HELP_KINDS.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.emoji} {k.label}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className={styles.helps}>
           Who they help
           <select

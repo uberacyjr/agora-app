@@ -33,7 +33,7 @@ const CHECK_RESULTS: Record<VerificationCheck['result'], string> = {
   unknown: 'Not confirmed',
 }
 
-const SAMPLES = 'These institutions, their stories and causes are samples: names are invented.'
+const SAMPLES = 'These institutions, stories, and causes are samples (invented names).'
 
 /** `?institution=<id>` shows one institution; `?add` opens the form to add one, over either. */
 export function InstitutionsPage() {
@@ -89,29 +89,39 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
     <main className={styles.page}>
       <header className={styles.header}>
         <div className={styles.heading}>
-          <h1>Institutions</h1>
-          <Button size="sm" onClick={onAdd}>
-            Add an institution
+          <div>
+            <h1>Institutions</h1>
+            <p>Nonprofits that help vulnerable people, and what they need from us.</p>
+            <p className={styles.samples}>{SAMPLES}</p>
+          </div>
+          <Button onClick={onAdd}>
+            <span aria-hidden="true">＋</span> Add an institution
           </Button>
         </div>
-        <p>Nonprofits that help vulnerable people, and what they need from us.</p>
-        <p className={styles.samples}>{SAMPLES}</p>
       </header>
       {unknown && (
         <p className={styles.notice} role="status">
           That institution could not be found, so here is the list.
         </p>
       )}
-      <div className={styles.filters} role="group" aria-label="Where">
-        <Chip label={`In ${myCity}`} selected={where === 'city'} onClick={() => setWhere('city')} />
-        <Chip label={`In ${myCountry}`} selected={where === 'country'} onClick={() => setWhere('country')} />
-        <Chip label="Everywhere" selected={where === 'everywhere'} onClick={() => setWhere('everywhere')} />
-      </div>
-      <div className={styles.filters} role="group" aria-label="Who they help">
-        <Chip label="Everyone" selected={helps === null} onClick={() => setHelps(null)} />
-        {HELPED.map((h) => (
-          <Chip key={h.id} label={h.label} emoji={h.emoji} selected={helps === h.id} onClick={() => setHelps(h.id)} />
-        ))}
+      <div className={styles.filters}>
+        <span id="location-label" className={styles.filterLabel}>
+          Location:
+        </span>
+        <div className={styles.chips} role="group" aria-labelledby="location-label">
+          <Chip label={`In ${myCity}`} selected={where === 'city'} onClick={() => setWhere('city')} />
+          <Chip label={`In ${myCountry}`} selected={where === 'country'} onClick={() => setWhere('country')} />
+          <Chip label="Everywhere" selected={where === 'everywhere'} onClick={() => setWhere('everywhere')} />
+        </div>
+        <span id="supporting-label" className={styles.filterLabel}>
+          Supporting:
+        </span>
+        <div className={styles.chips} role="group" aria-labelledby="supporting-label">
+          <Chip label="Everyone" selected={helps === null} onClick={() => setHelps(null)} />
+          {HELPED.map((h) => (
+            <Chip key={h.id} label={h.label} emoji={h.emoji} selected={helps === h.id} onClick={() => setHelps(h.id)} />
+          ))}
+        </div>
       </div>
       {list.length === 0 && (
         <div className={styles.none}>

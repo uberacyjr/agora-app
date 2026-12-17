@@ -6,13 +6,13 @@ type InstitutionRow = [id: string, name: string, helps: HelpedId, cityId: string
 // prettier-ignore
 const INSTITUTION_ROWS: InstitutionRow[] = [
   ['farolim', 'Farolim Homework Club', 'children', 'lisbon',
-    'After-school homework help and a warm snack for children from low-income families',
+    'After-school tutoring, meals, and creative workshops for underprivileged youth.',
     'Started by two retired teachers in a borrowed parish hall, the club now opens five afternoons a week for 60 children, and most of them pass the year they were about to repeat.'],
   ['silverbirch', 'Silverbirch Afternoons', 'older-people', 'stockholm',
-    'Visits, walks and company for older people who live alone',
+    'Combating loneliness through community gatherings, shared meals, and digital literacy.',
     'A volunteer noticed her neighbour had not spoken to anyone for a week. Ten years later, 200 people over 80 have someone who knocks on their door every week.'],
   ['open-ramp', 'Open Ramp Workshop', 'disabilities', 'nairobi',
-    'Repairs wheelchairs and builds ramps so people with disabilities can get to school and work',
+    'Vocational training, accessibility modifications, and mobility aid repair.',
     'Founded by a mechanic who uses a wheelchair himself, the workshop fixes chairs for free and trains young people with disabilities as repairers.'],
   ['kymata', 'Kymata Welcome House', 'refugees', 'athens',
     'Language classes, legal guidance and a place to belong for refugees and migrants',

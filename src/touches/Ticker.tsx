@@ -16,7 +16,8 @@ export function Ticker() {
   const newestRef = useRef<HTMLLIElement>(null)
 
   useLayoutEffect(() => {
-    const list = listRef.current!
+    const list = listRef.current
+    if (!list) return
     const previous = newestRef.current
     newestRef.current = list.querySelector('li')
     // Nothing to glide on the first render, or when the previous newest is already gone.
@@ -28,10 +29,11 @@ export function Ticker() {
     return () => glide.cancel()
   }, [events])
 
+  if (events.length === 0) return null
+
   return (
     <section className={styles.ticker} aria-label="Happening now">
       <ul ref={listRef} className={styles.list}>
-        {events.length === 0 && <li>The day is waking up. Coworkers supporting causes will pass by here.</li>}
         {events.slice(0, SHOWN).map((event) => {
           const person = people.find((p) => p.id === event.personId)!
           const city = cities.find((c) => c.id === person.cityId)!

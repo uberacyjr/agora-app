@@ -117,6 +117,13 @@
   animation: arrive 0.4s ease-out;
 }
 
+.photo {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
 .achieved {
   font-family: var(--font-display);
   font-size: var(--text-xl);

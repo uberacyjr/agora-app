@@ -81,6 +81,7 @@ describe('mock world', () => {
       if (c.state === 'full') expect(c.supporters.length, c.title).toBe(c.needed)
       else expect(c.supporters.length, c.title).toBeLessThanOrEqual(c.state === 'open' ? c.needed - 1 : c.needed)
       expect(Boolean(c.achieved), c.title).toBe(c.state === 'done')
+      expect(Boolean(c.photo?.src && c.photo.alt), c.title).toBe(c.state === 'done')
     }
   })
 

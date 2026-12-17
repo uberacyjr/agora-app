@@ -395,6 +395,7 @@ function InstitutionDetail({ institution }: { institution: Institution }) {
                   <ul className={styles.causes}>
                     {done.map((cause) => (
                       <li key={cause.id} className={styles.done}>
+                        {cause.photo && <img className={styles.thumb} src={cause.photo.src} alt={cause.photo.alt} />}
                         <strong>{cause.title}</strong>
                         <span>{cause.date}</span>
                         <span>{cause.achieved}</span>

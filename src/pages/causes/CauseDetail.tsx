@@ -139,6 +139,7 @@ export function CauseDetail({ cause, shared }: { cause: Cause; shared?: Institut
 
           {cause.state === 'done' ? (
             <div ref={thanksRef} tabIndex={-1} className={styles.thanks}>
+              {cause.photo && <img className={styles.photo} src={cause.photo.src} alt={cause.photo.alt} />}
               <p className={styles.achieved}>
                 <span aria-hidden="true">✨</span> {cause.achieved}
               </p>

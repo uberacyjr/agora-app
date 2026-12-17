@@ -65,6 +65,19 @@ The app is then served at the domain root, not under `/agora-app/`: Vercel sets 
 
 The link preview shown by chat apps is in `index.html`, with absolute addresses; its image is `public/preview.jpg` (1200×630), a capture of the World Map.
 
+The done sample causes each show a stock photo, in `src/assets/causes/` (1200×800, cropped and compressed), all under the [Pexels licence](https://www.pexels.com/license/) (free to use, no permission needed). They avoid clear faces, because the institutions are invented:
+
+| File | Cause | Photographer | Source |
+| --- | --- | --- | --- |
+| `video-call-lessons.jpg` | Video-call lessons | Polina Tankilevitch | [pexels.com/photo/7382483](https://www.pexels.com/photo/close-up-photo-of-a-person-holding-a-tablet-7382483/) |
+| `classroom-ramps.jpg` | Timber for classroom ramps | Eugene Lee | [pexels.com/photo/37043590](https://www.pexels.com/photo/37043590/) |
+| `sleeping-bags.jpg` | Sleeping bag sorting evening | Melike B | [pexels.com/photo/12440893](https://www.pexels.com/photo/photo-of-folded-blankets-lying-on-the-wooden-table-12440893/) |
+| `cooking-on-a-budget.jpg` | Cooking on a tight budget | Kampus Production | [pexels.com/photo/6760826](https://www.pexels.com/photo/close-up-of-person-cutting-cherry-tomatoes-on-a-wooden-cutting-board-6760826/) |
+| `welcome-kits.jpg` | Welcome kits for new homes | Madison Inouye | [pexels.com/photo/1937336](https://www.pexels.com/photo/piled-of-folded-textiles-1937336/) |
+| `football-boots.jpg` | Football boots for the league | Franco Monsalvo | [pexels.com/photo/27085020](https://www.pexels.com/photo/feet-of-a-soccer-player-27085020/) |
+| `kitchen-reopened.jpg` | Painting the kitchen | Henry Wagner | [pexels.com/photo/34316837](https://www.pexels.com/photo/sunlit-empty-cafeteria-with-wooden-benches-34316837/) |
+| `tax-help.jpg` | Tax help for shelter guests | Nataliya Vaitkevich | [pexels.com/photo/6863332](https://www.pexels.com/photo/tax-documents-on-the-table-6863332/) |
+
 ## Layout
 
 - `src/theme/tokens.css`: design tokens (palette, fonts, type scale, spacing, radii, shadows). Use the CSS variables, not raw hex.

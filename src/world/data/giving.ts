@@ -1,3 +1,11 @@
+import classroomRamps from '../../assets/causes/classroom-ramps.jpg'
+import cookingOnABudget from '../../assets/causes/cooking-on-a-budget.jpg'
+import footballBoots from '../../assets/causes/football-boots.jpg'
+import kitchenReopened from '../../assets/causes/kitchen-reopened.jpg'
+import sleepingBags from '../../assets/causes/sleeping-bags.jpg'
+import taxHelp from '../../assets/causes/tax-help.jpg'
+import videoCallLessons from '../../assets/causes/video-call-lessons.jpg'
+import welcomeKits from '../../assets/causes/welcome-kits.jpg'
 import type { Cause, CauseState, HelpedId, HelpKind, Institution, Verification } from '../types'
 
 // Names are invented, so the app never implies a partnership that does not exist.
@@ -125,6 +133,7 @@ export const INSTITUTIONS: Institution[] = INSTITUTION_ROWS.map(([id, name, help
 type CauseRow = [
   institutionId: string, title: string, description: string, cityId: string | null, daysFromToday: number,
   kind: HelpKind, needed: number, proposedBy: number, supporters: number, state: CauseState, achieved?: string,
+  photo?: Cause['photo'],
 ]
 
 // prettier-ignore
@@ -164,16 +173,20 @@ const CAUSE_ROWS: CauseRow[] = [
   // Done
   ['silverbirch', 'Video-call lessons',
     'Four people to teach residents how to video-call their grandchildren on a tablet, one resident at a time.',
-    'stockholm', -21, 'skills', 4, 23, 4, 'done', 'Eighteen residents now call their families every week on their own.'],
+    'stockholm', -21, 'skills', 4, 23, 4, 'done', 'Eighteen residents now call their families every week on their own.',
+    { src: videoCallLessons, alt: 'Hands tapping the screen of a tablet, held over a patterned rug' }],
   ['open-ramp', 'Timber for classroom ramps',
     'Six people to collect timber, screws and paint for portable ramps in three classrooms of a primary school.',
-    'nairobi', -45, 'things', 6, 32, 6, 'done', 'Three classrooms have ramps, and 11 pupils in wheelchairs reach them without help.'],
+    'nairobi', -45, 'things', 6, 32, 6, 'done', 'Three classrooms have ramps, and 11 pupils in wheelchairs reach them without help.',
+    { src: classroomRamps, alt: 'A gentle ramp with handrails under brick arches, with a wheelchair sign on the ground' }],
   ['night-kettle', 'Sleeping bag sorting evening',
     'Ten people to sort, check and pack donated sleeping bags at the shelter in one evening, before the first snow.',
-    'toronto', -14, 'hands', 10, 5, 9, 'done', '410 sleeping bags were packed and handed out before the first snow.'],
+    'toronto', -14, 'hands', 10, 5, 9, 'done', '410 sleeping bags were packed and handed out before the first snow.',
+    { src: sleepingBags, alt: 'Rolled bedding in many colours, stacked on a wooden table' }],
   ['olla-vecina', 'Cooking on a tight budget',
     'Four people who know cooking or nutrition to run a workshop on feeding a family of five well for little money.',
-    'bogota', -30, 'skills', 4, 26, 4, 'done', '35 parents went home with a month of cheap, healthy recipes.'],
+    'bogota', -30, 'skills', 4, 26, 4, 'done', '35 parents went home with a month of cheap, healthy recipes.',
+    { src: cookingOnABudget, alt: 'Hands slicing tomatoes and cucumber on a wooden chopping board' }],
   // Where the coworkers who vote are: Brazil, Argentina, Peru and the United States. New rows go last, so ids stay.
   ['bem-te-vi', 'A Sunday of songs and stories',
     'Ten people to spend a Sunday afternoon with the residents, singing old sambas, playing dominoes and listening to their stories, so nobody spends the day alone.',
@@ -183,7 +196,8 @@ const CAUSE_ROWS: CauseRow[] = [
     'rio-de-janeiro', 8, 'skills', 6, 38, 2, 'open'],
   ['ponte-aberta', 'Welcome kits for new homes',
     'Eight people to collect bedding, towels and kitchen basics for 40 families moving into their first home in the city.',
-    'rio-de-janeiro', -18, 'things', 8, 12, 8, 'done', '40 families moved into their first home with everything they needed to start.'],
+    'rio-de-janeiro', -18, 'things', 8, 12, 8, 'done', '40 families moved into their first home with everything they needed to start.',
+    { src: welcomeKits, alt: 'A pile of soft folded blankets and knitted throws' }],
   ['mate-y-abrigo', 'Sleeping mats for the night walks',
     'Fifteen people to collect 150 sleeping mats and blankets, so the people met on the night walks can sleep off the cold pavement.',
     'buenos-aires', 18, 'things', 15, 44, 5, 'open'],
@@ -192,7 +206,8 @@ const CAUSE_ROWS: CauseRow[] = [
     'buenos-aires', 10, 'hands', 8, 9, 2, 'open'],
   ['patio-abierto', 'Football boots for the league',
     'Six people to collect 60 pairs of football boots in children’s sizes, so every player in the club’s league has their own.',
-    'buenos-aires', -25, 'things', 6, 51, 6, 'done', 'All 60 players started the season in their own boots.'],
+    'buenos-aires', -25, 'things', 6, 51, 6, 'done', 'All 60 players started the season in their own boots.',
+    { src: footballBoots, alt: 'A player’s feet in bright blue boots beside a ball on the grass' }],
   ['comedor-las-lomas', 'Stocking the kitchen pantry',
     'Twelve people to gather rice, beans, oil and tinned fish for a month of lunches, so the kitchen never has to turn a family away.',
     'lima', 13, 'things', 12, 27, 4, 'open'],
@@ -201,7 +216,8 @@ const CAUSE_ROWS: CauseRow[] = [
     'lima', 21, 'skills', 3, 36, 1, 'open'],
   ['comedor-las-lomas', 'Painting the kitchen',
     'Ten people to paint the kitchen and dining room and mend the tables in one Saturday.',
-    'lima', -35, 'hands', 10, 3, 10, 'done', 'The kitchen reopened bright and clean, with 12 mended tables.'],
+    'lima', -35, 'hands', 10, 3, 10, 'done', 'The kitchen reopened bright and clean, with 12 mended tables.',
+    { src: kitchenReopened, alt: 'Sunlight across plain tables laid with plates of bread and tomatoes, beside long wooden benches' }],
   ['stoop-light', 'Interview clothes closet',
     'Ten people to collect 100 clean suits, shirts and shoes, so shelter guests can dress well for job interviews.',
     'new-york', 15, 'things', 10, 47, 3, 'open'],
@@ -210,7 +226,8 @@ const CAUSE_ROWS: CauseRow[] = [
     'chicago', 9, 'hands', 8, 29, 2, 'open'],
   ['stoop-light', 'Tax help for shelter guests',
     'Four people who know taxes to help guests file their returns and claim the credits they are owed.',
-    'new-york', -40, 'skills', 4, 55, 4, 'done', '32 guests filed their returns and got back $41,000 in credits.'],
+    'new-york', -40, 'skills', 4, 55, 4, 'done', '32 guests filed their returns and got back $41,000 in credits.',
+    { src: taxHelp, alt: 'Tax return forms, a pencil and an orange calculator on a white table' }],
 ]
 
 const DAY = 24 * 60 * 60 * 1000
@@ -219,7 +236,7 @@ const PEOPLE_COUNT = 60
 /** The sample causes, dated from `now` so an open cause is never out of date. Supporters are fixed coworkers. */
 export function sampleCauses(now: number): Cause[] {
   return CAUSE_ROWS.map(
-    ([institutionId, title, description, cityId, days, kind, needed, proposedBy, supporters, state, achieved], i) => ({
+    ([institutionId, title, description, cityId, days, kind, needed, proposedBy, supporters, state, achieved, photo], i) => ({
       id: `c${i + 1}`,
       institutionId,
       title,
@@ -233,6 +250,7 @@ export function sampleCauses(now: number): Cause[] {
       supporters: Array.from({ length: supporters }, (_, j) => `p${((i * 13 + j * 7) % PEOPLE_COUNT) + 1}`),
       state,
       ...(achieved && { achieved }),
+      ...(photo && { photo }),
     }),
   )
 }

@@ -146,6 +146,19 @@
   text-decoration: none;
 }
 
+.done:has(.thumb) {
+  grid-template-columns: auto 1fr;
+}
+
+.thumb {
+  grid-row: span 3;
+  width: 72px;
+  aspect-ratio: 1;
+  margin-right: var(--space-3);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
 .item:hover {
   box-shadow: var(--shadow-md);
 }

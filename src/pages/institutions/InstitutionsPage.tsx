@@ -7,7 +7,6 @@ import { Drawer } from '../../ui/Drawer'
 import { toast } from '../../ui/toast'
 import { VerificationBadge } from '../../ui/VerificationBadge'
 import { HELPED } from '../../world/catalog'
-import { INSTITUTIONS } from '../../world/data/giving'
 import { ME, useWorld } from '../../world/store'
 import type { Where } from '../causes/board'
 import type { HelpedId, Institution, VerificationCheck } from '../../world/types'
@@ -189,7 +188,6 @@ function InstitutionDetail({ institution }: { institution: Institution }) {
   }, [state])
   const { open, done, supporters } = institutionCauses(causes, institution.id)
   const verification = useVerification(institution)
-  const sample = INSTITUTIONS.some((i) => i.id === institution.id)
   const helped = HELPED.find((h) => h.id === institution.helps)!
   const city = cities.find((c) => c.id === institution.cityId)!
   const supporterList = supporters.flatMap((id) => {
@@ -198,184 +196,198 @@ function InstitutionDetail({ institution }: { institution: Institution }) {
     return person ? [person] : []
   })
 
+  const copy = async (what: 'phone' | 'email', value: string) => {
+    try {
+      await navigator.clipboard.writeText(value)
+      toast(`${what === 'phone' ? 'Phone' : 'Email'} copied.`, '📋')
+    } catch {
+      toast(`Copying isn’t available here. Select the ${what} to copy it by hand.`, '📋')
+    }
+  }
+  const where = [institution.address, city.name, institution.state].filter(Boolean).join(', ')
+
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${styles.detail}`}>
       <Link to={linkTo('/institutions')} className={styles.back}>
         ← All institutions
       </Link>
-      <header className={styles.header}>
-        <h1 ref={heading} tabIndex={-1}>
-          {institution.name}
-        </h1>
-        <VerificationBadge institution={institution} />
-        <p>
-          <span aria-hidden="true">{helped.emoji}</span> {helped.label} · {city.name}, {city.country}
-        </p>
-      </header>
+      <div className={styles.columns}>
+        <header className={`${styles.header} ${styles.title}`}>
+          <h1 ref={heading} tabIndex={-1}>
+            {institution.name}
+          </h1>
+          <div className={styles.badges}>
+            <VerificationBadge institution={institution} />
+            <span className={styles.tag}>
+              <span aria-hidden="true">{helped.emoji}</span> {helped.label} • {city.name}, {city.country}
+            </span>
+          </div>
+        </header>
 
-      {institution.does ? (
-        <section className={styles.section} aria-labelledby="does">
-          <h2 id="does">What it does</h2>
-          <p>{institution.does}</p>
-          {institution.story && <p className={styles.story}>{institution.story}</p>}
-        </section>
-      ) : (
-        <p className={styles.notice}>A coworker added this institution by name; its story is still to be told.</p>
-      )}
-
-      <section className={styles.section} aria-labelledby="contact">
-        <h2 id="contact">Contact</h2>
-        {institution.address || institution.state || institution.phone || institution.email ? (
-          <>
-            <p className={styles.samples}>
-              {sample
-                ? 'A sample contact: it is invented and reaches nobody.'
-                : 'A sample contact, as a coworker gave it; it stays in this browser.'}
-            </p>
-            <dl className={styles.contact}>
-              {institution.address && (
-                <>
-                  <dt>Address</dt>
-                  <dd>{institution.address}</dd>
-                </>
-              )}
-              <dt>City</dt>
-              <dd>{city.name}</dd>
-              {institution.state && (
-                <>
-                  <dt>State / region</dt>
-                  <dd>{institution.state}</dd>
-                </>
-              )}
-              <dt>Country</dt>
-              <dd>{city.country}</dd>
-              {institution.phone && (
-                <>
-                  <dt>Phone</dt>
-                  <dd>
-                    <a href={`tel:${institution.phone.replace(/[^\d+]/g, '')}`}>{institution.phone}</a>
-                  </dd>
-                </>
-              )}
-              {institution.email && (
-                <>
-                  <dt>Email</dt>
-                  <dd>
-                    <a href={`mailto:${institution.email}`}>{institution.email}</a>
-                  </dd>
-                </>
-              )}
-            </dl>
-          </>
-        ) : (
-          <p className={styles.empty}>No contact details yet.</p>
-        )}
-      </section>
-
-      <section className={styles.section} aria-labelledby="checked">
-        <h2 id="checked">What we checked</h2>
-        <p className={styles.samples}>
-          In this preview the check is simulated, like the samples. Agora will look each institution up in public
-          registries and check its contact.
-        </p>
-        {verification.checkedAt === null ? (
-          <p className={styles.empty} role="status">
-            Checking it now…
-          </p>
-        ) : (
-          <>
-            <ul className={styles.checks}>
-              {verification.checks.map((check) => (
-                <li key={check.what}>
-                  <strong>{check.what[0].toUpperCase() + check.what.slice(1)}</strong>
-                  <span className={styles[check.result]}>{CHECK_RESULTS[check.result]}</span>
-                  <span>{check.reason}</span>
-                  {check.found && <span>Found: {check.found}</span>}
-                </li>
-              ))}
-            </ul>
-            <p className={styles.empty}>
-              Checked on{' '}
-              <time dateTime={verification.checkedAt}>
-                {new Date(verification.checkedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-              </time>
-              .
-            </p>
-          </>
-        )}
-      </section>
-
-      <Link to={linkTo('/causes', 'propose', institution.id)} className={styles.propose}>
-        Propose a cause for this institution
-      </Link>
-
-      {open.length + done.length === 0 ? (
-        <section className={styles.section} aria-labelledby="open">
-          <h2 id="open">Causes</h2>
-          <p className={styles.empty}>No causes yet. What could {institution.name} use a hand with?</p>
-        </section>
-      ) : (
-        <>
-          <section className={styles.section} aria-labelledby="open">
-            <h2 id="open">Causes in progress</h2>
-            {open.length === 0 ? (
-              <p className={styles.empty}>Nothing open right now. It may need something you could propose.</p>
-            ) : (
-              <ul className={styles.causes}>
-                {open.map((cause) => (
-                  <li key={cause.id}>
-                    <Link to={linkTo('/causes', 'cause', cause.id)} className={styles.item}>
-                      <strong>{cause.title}</strong>
-                      <span>{cause.date}</span>
-                      <span>
-                        {cause.supporters.length} of {cause.needed} people
-                        {cause.state === 'full' && ' · Full'}
-                      </span>
-                    </Link>
+        <aside className={styles.card} aria-labelledby="contact">
+          <Link to={linkTo('/causes', 'propose', institution.id)} className={`${styles.propose} ${styles.start}`}>
+            + Start a cause for {institution.name}
+          </Link>
+          <h2 id="contact">Contact info</h2>
+          {institution.address || institution.state || institution.phone || institution.email ? (
+            <>
+              <ul className={styles.contact}>
+                {(institution.address || institution.state) && (
+                  <li className={styles.address}>
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M8 15s5-4.6 5-8.5a5 5 0 10-10 0C3 10.4 8 15 8 15z" />
+                      <circle cx="8" cy="6.5" r="1.8" />
+                    </svg>
+                    <span>
+                      {where} — {city.country}
+                    </span>
                   </li>
-                ))}
+                )}
+                {institution.phone && (
+                  <li>
+                    <a href={`tel:${institution.phone.replace(/[^\d+]/g, '')}`}>{institution.phone}</a>
+                    <CopyButton label="Copy phone" onClick={() => copy('phone', institution.phone!)} />
+                  </li>
+                )}
+                {institution.email && (
+                  <li>
+                    <a href={`mailto:${institution.email}`}>{institution.email}</a>
+                    <CopyButton label="Copy email" onClick={() => copy('email', institution.email!)} />
+                  </li>
+                )}
               </ul>
-            )}
-          </section>
+              <p className={styles.helper}>Contact this institution to coordinate volunteer efforts or donations.</p>
+            </>
+          ) : (
+            <p className={styles.empty}>No contact details yet.</p>
+          )}
+        </aside>
 
-          <section className={styles.section} aria-labelledby="done">
-            <h2 id="done">What we have done together</h2>
-            {done.length === 0 ? (
-              <p className={styles.empty}>
-                Nothing done with {institution.name} yet. The first cause together is still ahead of us.
+        <div className={styles.body}>
+          {institution.does ? (
+            <section className={styles.section} aria-labelledby="does">
+              <h2 id="does">What it does</h2>
+              <p className={styles.lead}>{institution.does}</p>
+              {institution.story && <p>{institution.story}</p>}
+            </section>
+          ) : (
+            <p className={styles.notice}>A coworker added this institution by name; its story is still to be told.</p>
+          )}
+
+          <section className={styles.checked} aria-labelledby="checked">
+            <div className={styles.checkedHead}>
+              <h2 id="checked">What we checked</h2>
+              {verification.checkedAt !== null && (
+                <span>
+                  Checked on{' '}
+                  <time dateTime={verification.checkedAt}>
+                    {new Date(verification.checkedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                  </time>
+                </span>
+              )}
+            </div>
+            {verification.checkedAt === null ? (
+              <p className={styles.empty} role="status">
+                Checking it now…
               </p>
             ) : (
-              <ul className={styles.causes}>
-                {done.map((cause) => (
-                  <li key={cause.id} className={styles.done}>
-                    <strong>{cause.title}</strong>
-                    <span>{cause.date}</span>
-                    <span>{cause.achieved}</span>
+              <ul className={styles.checks}>
+                {verification.checks.map((check) => (
+                  <li key={check.what}>
+                    <strong>{check.what[0].toUpperCase() + check.what.slice(1)}</strong>
+                    <span className={`${styles.result} ${styles[check.result]}`}>
+                      {check.result === 'ok' && '✓ '}
+                      {CHECK_RESULTS[check.result]}
+                    </span>
+                    <span className={styles.reason}>{check.reason}</span>
+                    {check.found && <span className={styles.reason}>Found: {check.found}</span>}
                   </li>
                 ))}
               </ul>
             )}
           </section>
-        </>
-      )}
 
-      <section className={styles.section} aria-labelledby="supporters">
-        <h2 id="supporters">People who have supported it</h2>
-        {supporterList.length === 0 ? (
-          <p className={styles.empty}>No one yet. You could be the first.</p>
-        ) : (
-          <ul className={styles.people}>
-            {supporterList.map((p) => (
-              <li key={p.id}>
-                <span aria-hidden="true">
-                  <Avatar avatar={p.avatar} name={p.name} size="sm" />
-                </span>
-                {p.name}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          {open.length + done.length === 0 ? (
+            <section className={styles.section} aria-labelledby="open">
+              <h2 id="open">Causes</h2>
+              <p className={styles.empty}>No causes yet. What could {institution.name} use a hand with?</p>
+            </section>
+          ) : (
+            <>
+              <section className={styles.section} aria-labelledby="open">
+                <h2 id="open">Causes in progress</h2>
+                {open.length === 0 ? (
+                  <p className={styles.empty}>Nothing open right now. It may need something you could propose.</p>
+                ) : (
+                  <ul className={styles.causes}>
+                    {open.map((cause) => (
+                      <li key={cause.id}>
+                        <Link to={linkTo('/causes', 'cause', cause.id)} className={styles.item}>
+                          <strong>{cause.title}</strong>
+                          <span>{cause.date}</span>
+                          <span>
+                            {cause.supporters.length} of {cause.needed} people
+                            {cause.state === 'full' && ' · Full'}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section className={styles.section} aria-labelledby="done">
+                <h2 id="done">What we have done together</h2>
+                {done.length === 0 ? (
+                  <p className={styles.empty}>
+                    Nothing done with {institution.name} yet. The first cause together is still ahead of us.
+                  </p>
+                ) : (
+                  <ul className={styles.causes}>
+                    {done.map((cause) => (
+                      <li key={cause.id} className={styles.done}>
+                        <strong>{cause.title}</strong>
+                        <span>{cause.date}</span>
+                        <span>{cause.achieved}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </>
+          )}
+
+          <section className={styles.section} aria-labelledby="supporters">
+            <h2 id="supporters">People who have supported it</h2>
+            {supporterList.length === 0 ? (
+              <p className={styles.empty}>No one yet. You could be the first.</p>
+            ) : (
+              <ul className={styles.people}>
+                {supporterList.map((p) => (
+                  <li key={p.id}>
+                    <span aria-hidden="true">
+                      <Avatar avatar={p.avatar} name={p.name} size="sm" />
+                    </span>
+                    {p.name}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
+      <p className={styles.preview}>Preview mode: sample institution details, contacts, and verification checks.</p>
     </main>
+  )
+}
+
+function CopyButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" className={styles.copy} aria-label={label} title={label} onClick={onClick}>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="5" y="5" width="9" height="9" rx="1.5" />
+        <path d="M11 5V3.5A1.5 1.5 0 009.5 2h-6A1.5 1.5 0 002 3.5v6A1.5 1.5 0 003.5 11H5" />
+      </svg>
+    </button>
   )
 }

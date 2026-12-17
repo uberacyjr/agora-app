@@ -55,6 +55,14 @@ The preview runs in one browser. To make it the company’s tool:
 
 The app is served as the project site under `/agora-app/` (`base` in `vite.config.ts`, router `basename` from `import.meta.env.BASE_URL`). Pages has no SPA fallback, so the build copies `index.html` to `welcome.html`, `causes.html`, `institutions.html`, `world.html` and a few older addresses, which Pages serves at `/agora-app/causes` and so on, and to `404.html` for any other address. A new route needs its copy too (`build` in `package.json`), or it opens as a not-found page.
 
+### Deploy to Vercel
+
+1. In Vercel: Add New → Project → import this repository.
+2. Root Directory `./`, Framework Preset "Vite"; keep the default build command (`npm run build`) and output directory `dist`.
+3. Deploy.
+
+The app is then served at the domain root, not under `/agora-app/`: Vercel sets `VERCEL` during its builds, and `vite.config.ts` then uses the base `/`. `vercel.json` sends every address that is not a built file to `index.html`, so `/causes`, `/world` and the others open and reload, and an unknown address is left to the app (which sends it to `/causes`, or `/welcome` without a profile) instead of a Vercel 404.
+
 The link preview shown by chat apps is in `index.html`, with absolute addresses; its image is `public/preview.jpg` (1200×630), a capture of the World Map.
 
 ## Layout

@@ -63,3 +63,30 @@ describe('a shared link', () => {
     expect(redirectOf(from)).toBe(to)
   })
 })
+
+describe('the Institutions sample line', () => {
+  const line = 'These institutions, stories, and causes are samples (invented names).'
+  const footer = 'the institutions, causes and people here are samples'
+
+  function render(url: string) {
+    at.url = url
+    return renderToString(<App />)
+  }
+
+  it.each(['/institutions', '/institutions?demo'])('stays in the list header on %s', (url) => {
+    const html = render(url)
+    expect(html).toContain(line)
+    expect(html).toContain(footer)
+  })
+
+  it.each(['/institutions?institution=farolim', '/institutions?institution=farolim&demo'])(
+    'is gone from the institution header on %s, while the footer keeps its note',
+    (url) => {
+      const html = render(url)
+      expect(html).toContain('<h1')
+      expect(html).not.toContain(line)
+      expect(html).toContain('A sample contact: it is invented and reaches nobody.')
+      expect(html).toContain(footer)
+    },
+  )
+})

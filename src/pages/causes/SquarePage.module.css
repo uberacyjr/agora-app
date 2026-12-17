@@ -43,6 +43,10 @@
   color: var(--color-text-muted);
 }
 
+.activity:empty {
+  display: none;
+}
+
 .activity > section {
   margin: 0;
 }

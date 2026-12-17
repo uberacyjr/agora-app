@@ -164,10 +164,10 @@
 }
 
 /* One link per institution: what it is on the left, how it is doing and what to do on the right. */
-.card {
+.institutionCard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: start;
   gap: var(--space-3) var(--space-5);
   padding: var(--space-4) var(--space-5);
   border: 1px solid #e5dfd5;
@@ -177,7 +177,7 @@
   text-decoration: none;
 }
 
-.card:hover {
+.institutionCard:hover {
   box-shadow: var(--shadow-md);
 }
 
@@ -233,7 +233,7 @@
 }
 
 @media (max-width: 600px) {
-  .card {
+  .institutionCard {
     grid-template-columns: minmax(0, 1fr);
     padding: var(--space-4);
   }

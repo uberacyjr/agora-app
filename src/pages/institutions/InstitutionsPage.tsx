@@ -193,7 +193,7 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
           const city = cities.find((c) => c.id === institution.cityId)!
           return (
             <li key={institution.id}>
-              <Link to={linkTo('/institutions', 'institution', institution.id)} className={styles.card}>
+              <Link to={linkTo('/institutions', 'institution', institution.id)} className={styles.institutionCard}>
                 <span className={styles.about}>
                   <span className={styles.title}>
                     <strong>{institution.name}</strong>

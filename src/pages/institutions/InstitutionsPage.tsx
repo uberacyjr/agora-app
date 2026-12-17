@@ -33,6 +33,8 @@ const CHECK_RESULTS: Record<VerificationCheck['result'], string> = {
   unknown: 'Not confirmed',
 }
 
+const SAMPLES = 'These institutions, stories, and causes are samples (invented names).'
+
 /** `?institution=<id>` shows one institution; `?add` opens the form to add one, over either. */
 export function InstitutionsPage() {
   const [params] = useSearchParams()
@@ -90,6 +92,7 @@ function InstitutionList({ unknown, onAdd }: { unknown: boolean; onAdd: () => vo
           <div>
             <h1>Institutions</h1>
             <p>Nonprofits that help vulnerable people, and what they need from us.</p>
+            <p className={styles.samples}>{SAMPLES}</p>
           </div>
           <Button onClick={onAdd}>
             <span aria-hidden="true">＋</span> Add an institution

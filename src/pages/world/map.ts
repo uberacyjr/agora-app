@@ -1,4 +1,4 @@
-import { geoGraticule10, geoNaturalEarth1, geoPath } from 'd3-geo'
+import { geoNaturalEarth1, geoPath } from 'd3-geo'
 import { feature, mesh } from 'topojson-client'
 import type { GeometryCollection, Topology } from 'topojson-specification'
 import atlas from 'world-atlas/countries-50m.json'
@@ -21,7 +21,6 @@ export const MAP_HEIGHT = yOf(-83) - MAP_TOP
 const path = geoPath(projection).digits(1)
 export const LAND_PATH = path(feature(topology, topology.objects.land))!
 export const BORDERS_PATH = path(mesh(topology, topology.objects.countries, (a, b) => a !== b))!
-export const GRATICULE_PATH = path(geoGraticule10())!
 
 /** Closest two marks may be, in map units: a mark and its ring, with a little room between. */
 export const MARK_SPACING = 22

@@ -207,21 +207,11 @@
   color: var(--world-amber);
 }
 
-/* A soft panel with a faint grid behind the map. */
 .frame {
   flex: 1;
   min-height: 0;
   display: grid;
   place-items: center;
-  border: 1px solid var(--world-line);
-  border-radius: var(--radius-lg);
-  background:
-    linear-gradient(var(--world-line) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(90deg, var(--world-line) 1px, transparent 1px) 0 0 / 48px 48px,
-    radial-gradient(ellipse at 50% 40%, rgb(240 180 76 / 0.05), transparent 70%),
-    var(--world-deep);
-  background-clip: padding-box;
-  box-shadow: inset 0 0 60px rgb(0 0 0 / 0.35);
   container-type: size;
 }
 
@@ -255,13 +245,6 @@
 .borders {
   stroke: var(--world-deep);
   stroke-width: 0.75;
-}
-
-/* Fine latitude and longitude curves with a faint amber glow. */
-.graticule {
-  stroke: rgb(240 180 76 / 0.16);
-  stroke-width: 0.6;
-  filter: drop-shadow(0 0 2px rgb(240 180 76 / 0.5));
 }
 
 .badge {
@@ -503,6 +486,10 @@
   left: calc(100% + var(--gap));
 }
 
+.saoPaulo .top {
+  bottom: calc(100% + var(--gap) + 0.8cqw);
+}
+
 /* The thread from the pill to the target. */
 .mine .label::after {
   content: '';
@@ -519,6 +506,10 @@
 
 .mine .top::after {
   top: 100%;
+}
+
+.saoPaulo .top::after {
+  height: calc(var(--gap) + 0.8cqw);
 }
 
 .mine .bottom::after {
@@ -570,8 +561,6 @@
 
   .frame {
     margin: 0 calc(-1 * var(--space-4));
-    border-inline: none;
-    border-radius: 0;
   }
 
   .totals {

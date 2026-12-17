@@ -4,7 +4,7 @@ import { DEMO } from '../../world/demo'
 import { ME, useWorld } from '../../world/store'
 import { CityPanel } from './CityPanel'
 import {
-  BORDERS_PATH, CITY_POSITIONS, GRATICULE_PATH, LABEL_SIDES, LAND_PATH, MAP_HEIGHT, MAP_TOP, MAP_WIDTH, cityGiving, givingTotals, isNight,
+  BORDERS_PATH, CITY_POSITIONS, LABEL_SIDES, LAND_PATH, MAP_HEIGHT, MAP_TOP, MAP_WIDTH, cityGiving, givingTotals, isNight,
 } from './map'
 import styles from './WorldPage.module.css'
 
@@ -117,7 +117,6 @@ export function WorldPage() {
       <div className={styles.frame}>
         <div className={styles.map} style={{ '--aspect': MAP_WIDTH / MAP_HEIGHT } as CSSProperties}>
           <svg className={styles.geography} viewBox={`0 ${MAP_TOP} ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true">
-            <path className={styles.graticule} d={GRATICULE_PATH} />
             <path className={styles.land} d={LAND_PATH} />
             <path className={styles.borders} d={BORDERS_PATH} />
           </svg>
@@ -143,6 +142,7 @@ export function WorldPage() {
                   giving.needing > 0 && styles.needs,
                   giving.done > 0 && styles.done,
                   isMine && styles.mine,
+                  isMine && city.id === 'sao-paulo' && styles.saoPaulo,
                   city.id === selectedId && styles.selected,
                 ]
                   .filter(Boolean)

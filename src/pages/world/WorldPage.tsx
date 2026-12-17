@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { Ticker } from '../../touches/Ticker'
 import { DEMO } from '../../world/demo'
 import { ME, useWorld } from '../../world/store'
 import { CityPanel } from './CityPanel'
@@ -61,8 +60,8 @@ export function WorldPage() {
         <dl className={styles.totals}>
           {(
             [
-              ['Causes done', totals.causesDone],
-              ['People who supported one', totals.people],
+              ['Causes completed', totals.causesDone],
+              ['People supporting', totals.people],
               ['Institutions helped', totals.institutionsHelped],
               ['Cities reached', totals.citiesReached],
             ] as const
@@ -73,18 +72,8 @@ export function WorldPage() {
             </div>
           ))}
         </dl>
-        {/* The note, the legend and the remote causes share one line at the top, so the map keeps the room. */}
+        {/* The remote causes and the legend share one line under the totals, so the map keeps the room. */}
         <div className={styles.bar}>
-          <p className={styles.sample}>Sample figures, plus what you do in this browser.</p>
-          <button
-            type="button"
-            className={styles.toggle}
-            aria-expanded={legendOpen}
-            aria-controls="map-legend"
-            onClick={() => setLegendOpen(!legendOpen)}
-          >
-            <span aria-hidden="true">ⓘ</span> What the marks mean
-          </button>
           {remote.length > 0 && (
             <p className={styles.remote}>
               Remote causes:{' '}
@@ -97,6 +86,15 @@ export function WorldPage() {
               ))}
             </p>
           )}
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-expanded={legendOpen}
+            aria-controls="map-legend"
+            onClick={() => setLegendOpen(!legendOpen)}
+          >
+            <span aria-hidden="true">ℹ</span> What the marks mean
+          </button>
           <ul id="map-legend" className={styles.legend} aria-label="Legend" hidden={!legendOpen}>
             <li>
               <span className={`${styles.key} ${styles.keyNeeds}`} aria-hidden="true" /> Ring: causes need help
@@ -116,7 +114,6 @@ export function WorldPage() {
           </ul>
         </div>
       </header>
-      <Ticker />
       <div className={styles.frame}>
         <div className={styles.map} style={{ '--aspect': MAP_WIDTH / MAP_HEIGHT } as CSSProperties}>
           <svg className={styles.geography} viewBox={`0 ${MAP_TOP} ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true">
@@ -182,6 +179,9 @@ export function WorldPage() {
               </button>
             )
           })}
+          <p className={styles.badge}>
+            <span aria-hidden="true">●</span> Activity dots
+          </p>
         </div>
       </div>
       {selected && (

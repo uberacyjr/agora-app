@@ -103,6 +103,8 @@ export interface Cause {
   state: CauseState
   /** What was achieved, in one line; only when done. */
   achieved?: string
+  /** A photo of what was achieved; only sample done causes have one. */
+  photo?: { src: string; alt: string }
 }
 
 /** support: a coworker supported a cause. */
